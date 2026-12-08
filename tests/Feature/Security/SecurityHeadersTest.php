@@ -24,8 +24,8 @@ it('keeps them on errors too', function (): void {
 });
 
 it('serves a private file sandboxed and uncached', function (): void {
-    Storage::fake(config('nadara.uploads.private_disk'));
-    Storage::disk(config('nadara.uploads.private_disk'))->put('receipts/slip.jpg', 'image');
+    Storage::fake(config('beauty.uploads.private_disk'));
+    Storage::disk(config('beauty.uploads.private_disk'))->put('receipts/slip.jpg', 'image');
 
     $patient = User::factory()->patient()->create();
     $appointment = Appointment::factory()->awaitingReview()->create(['patient_id' => $patient->id]);

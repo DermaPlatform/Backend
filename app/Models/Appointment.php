@@ -31,6 +31,9 @@ class Appointment extends Model
         'cancelled_at',
         'cancellation_reason',
         'refund_required',
+        'reminded_day_before_at',
+        'reminded_soon_at',
+        'reschedule_count',
         'price',
         'status',
     ];
@@ -125,6 +128,9 @@ class Appointment extends Model
             'approved_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'refund_required' => 'boolean',
+            'reminded_day_before_at' => 'datetime',
+            'reminded_soon_at' => 'datetime',
+            'reschedule_count' => 'integer',
         ];
     }
 }

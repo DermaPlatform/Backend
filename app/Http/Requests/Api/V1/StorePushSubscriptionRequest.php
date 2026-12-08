@@ -51,7 +51,7 @@ class StorePushSubscriptionRequest extends FormRequest
     {
         $host = strtolower((string) parse_url((string) $value, PHP_URL_HOST));
 
-        $known = collect(config('nadara.push.allowed_hosts'))->contains(
+        $known = collect(config('beauty.push.allowed_hosts'))->contains(
             fn (string $allowed): bool => $host === $allowed || str_ends_with($host, '.'.$allowed)
         );
 

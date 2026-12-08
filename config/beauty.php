@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'clinic_timezone' => env('NADARA_CLINIC_TIMEZONE', 'Asia/Hebron'),
+    'clinic_timezone' => env('BEAUTY_CLINIC_TIMEZONE', 'Asia/Hebron'),
 
     /*
     |--------------------------------------------------------------------------
@@ -28,28 +28,78 @@ return [
     |
     */
 
-    'booking_hold_minutes' => env('NADARA_BOOKING_HOLD_MINUTES', 30),
+    'booking_hold_minutes' => env('BEAUTY_BOOKING_HOLD_MINUTES', 30),
 
-    'cancellation_window_hours' => env('NADARA_CANCELLATION_WINDOW_HOURS', 24),
+    'cancellation_window_hours' => env('BEAUTY_CANCELLATION_WINDOW_HOURS', 24),
 
     /*
      * How many unpaid holds one patient may keep running at once. A hold
      * takes the slot off the calendar for everyone else, so without a cap a
      * single account could empty a doctor's week without paying for any of it.
      */
-    'max_open_holds_per_patient' => env('NADARA_MAX_OPEN_HOLDS_PER_PATIENT', 2),
+    'max_open_holds_per_patient' => env('BEAUTY_MAX_OPEN_HOLDS_PER_PATIENT', 2),
 
     /*
      * How far ahead the availability endpoint will look. Without a ceiling a
      * caller could ask for a year of slots in one request.
      */
-    'max_booking_days_ahead' => env('NADARA_MAX_BOOKING_DAYS_AHEAD', 90),
+    'max_booking_days_ahead' => env('BEAUTY_MAX_BOOKING_DAYS_AHEAD', 90),
 
     /*
-     * Receipt numbers read NDR-{year}-{sequence}. The sequence restarts each
+     * How many times a patient may move one appointment themselves. Each move
+     * is held to the same notice period as a cancellation.
+     */
+    'max_reschedules_per_appointment' => env('BEAUTY_MAX_RESCHEDULES_PER_APPOINTMENT', 2),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Automation
+    |--------------------------------------------------------------------------
+    |
+    | Confirmed visits are marked completed on their own once the clinic day
+    | they fell on is over, so they reach the doctor's income without anyone
+    | pressing a button. Until then the doctor can mark a patient who never
+    | came as a no-show, prompted by the daily summary.
+    |
+    | daily_summary_at: the clinic time the doctor is sent the day's visits.
+    |
+    | no_show_window_days: how long after the start time the clinic may still
+    | record a no-show, even on a visit that was completed automatically.
+    |
+    | reminder_hours: how far ahead of a confirmed visit the patient is
+    | reminded, once per value.
+    |
+    */
+
+    'automation' => [
+        'daily_summary_at' => env('BEAUTY_DAILY_SUMMARY_AT', '20:00'),
+        'no_show_window_days' => env('BEAUTY_NO_SHOW_WINDOW_DAYS', 7),
+        'reminder_hours' => [
+            'day_before' => 24,
+            'soon' => 2,
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Waitlist
+    |--------------------------------------------------------------------------
+    |
+    | A patient who finds a day full may ask to hear when a slot opens on it.
+    | Everyone waiting on that doctor and day is told at once, and whoever
+    | books first gets the slot.
+    |
+    */
+
+    'waitlist' => [
+        'max_entries_per_patient' => env('BEAUTY_WAITLIST_MAX_ENTRIES', 5),
+    ],
+
+    /*
+     * Receipt numbers read BTY-{year}-{sequence}. The sequence restarts each
      * year, which is what makes the number useful to read out loud.
      */
-    'receipt_number_prefix' => 'NDR',
+    'receipt_number_prefix' => 'BTY',
 
     /*
     |--------------------------------------------------------------------------
@@ -65,7 +115,7 @@ return [
     */
 
     'uploads' => [
-        'disk' => env('NADARA_UPLOAD_DISK', 'public'),
+        'disk' => env('BEAUTY_UPLOAD_DISK', 'public'),
         'service_image_directory' => 'services',
         'user_image_directory' => 'users',
         'image_max_kb' => 2048,
@@ -77,7 +127,7 @@ return [
          * reach by guessing a path, so these are served through a route that
          * checks the policy first.
          */
-        'private_disk' => env('NADARA_PRIVATE_DISK', 'local'),
+        'private_disk' => env('BEAUTY_PRIVATE_DISK', 'local'),
         'receipt_directory' => 'receipts',
         'consultation_directory' => 'consultations',
         'receipt_max_kb' => 4096,
@@ -130,8 +180,21 @@ return [
     */
 
     'subscriptions' => [
-        'trial_days' => env('NADARA_TRIAL_DAYS', 14),
-        'grace_days' => env('NADARA_GRACE_DAYS', 7),
+        'trial_days' => env('BEAUTY_TRIAL_DAYS', 14),
+        'grace_days' => env('BEAUTY_GRACE_DAYS', 7),
+
+        /*
+         * The doctor is reminded this many days before the end date, so the
+         * renewal receipt arrives before the grace period is needed.
+         */
+        'reminder_days' => env('BEAUTY_SUBSCRIPTION_REMINDER_DAYS', 7),
+
+        /*
+         * The most months one renewal receipt may pay for.
+         */
+        'max_renewal_months' => 12,
+
+        'renewal_directory' => 'subscription-renewals',
     ],
 
     /*
@@ -163,6 +226,52 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Clinic facts
+    |--------------------------------------------------------------------------
+    |
+    | General information the assistant may quote. Prices, services and
+    | doctors are read live from the database; these are the facts that live
+    | nowhere else. Mirrors Frontend/src/config/clinic.js, whose values are
+    | still placeholders to be confirmed with the clinic before launch.
+    |
+    */
+
+    'clinic' => [
+        'name' => 'عيادة بيوتي',
+        'address' => env('BEAUTY_CLINIC_ADDRESS', 'شارع عمر المختار، برج فلسطين، الدور الثالث، حي الرمال، غزة.'),
+        'phone' => env('BEAUTY_CLINIC_PHONE', '+970 11 234 5678'),
+        'hours' => 'الأحد إلى الخميس 9 صباحاً حتى 9 مساءً، السبت 10 صباحاً حتى 6 مساءً، الجمعة مغلق.',
+        'payment_methods' => 'تحويل إلى حساب بنك فلسطين أو محفظة جوال باي، ثم رفع صورة الإيصال من صفحة الدفع.',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Assistant
+    |--------------------------------------------------------------------------
+    |
+    | The chat assistant answering patients' questions. It runs on the free
+    | tier of the Gemini API, whose terms let Google use what is sent to
+    | improve its products, so the assistant is given no patient names, phone
+    | numbers or medical records: only the question and the public catalog.
+    |
+    | daily_messages_per_user: shields the free quota from one busy account.
+    | history_messages: how many earlier turns go with each question.
+    |
+    */
+
+    'assistant' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-flash-lite-latest'),
+        'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+        'timeout_seconds' => env('GEMINI_TIMEOUT_SECONDS', 45),
+        'max_output_tokens' => 1024,
+        'history_messages' => 12,
+        'max_message_length' => 1000,
+        'daily_messages_per_user' => env('BEAUTY_ASSISTANT_DAILY_MESSAGES', 50),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Rate limiting
     |--------------------------------------------------------------------------
     |
@@ -172,7 +281,7 @@ return [
     |
     */
 
-    'rate_limit_per_minute' => env('NADARA_RATE_LIMIT_PER_MINUTE', 120),
+    'rate_limit_per_minute' => env('BEAUTY_RATE_LIMIT_PER_MINUTE', 120),
 
     /*
     |--------------------------------------------------------------------------

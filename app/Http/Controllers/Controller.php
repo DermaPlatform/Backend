@@ -12,8 +12,8 @@ abstract class Controller
      */
     protected function perPage(Request $request): int
     {
-        $requested = $request->integer('per_page', config('nadara.per_page'));
+        $requested = $request->integer('per_page', config('beauty.per_page'));
 
-        return min(max($requested, 1), config('nadara.max_per_page'));
+        return min(max($requested, 1), config('beauty.max_per_page'));
     }
 }

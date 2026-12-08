@@ -95,7 +95,7 @@ class MedicalNoteController extends Controller
                 'visits' => $visits->map(fn (Appointment $visit): array => [
                     'appointment_id' => $visit->id,
                     'status' => $visit->status->value,
-                    'start_at' => $visit->start_at->timezone(config('nadara.clinic_timezone'))->toIso8601String(),
+                    'start_at' => $visit->start_at->timezone(config('beauty.clinic_timezone'))->toIso8601String(),
                     'service' => $visit->service?->name,
                     'note' => $visit->medicalNote === null ? null : new MedicalNoteResource($visit->medicalNote),
                 ])->all(),

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
+use App\Services\WaitlistService;
 use Illuminate\Console\Command;
 
 /**
@@ -21,7 +22,11 @@ class ReleaseExpiredHolds extends Command
 
     protected $description = 'Expire appointments whose payment hold has run out';
 
-    public function handle(): int
+    /**
+     * Patients waiting on the doctor's day are told here, since this is the
+     * moment the slot is known to be lost to the patient who held it.
+     */
+    public function handle(WaitlistService $waitlist): int
     {
         $released = 0;
 
@@ -29,12 +34,14 @@ class ReleaseExpiredHolds extends Command
             ->where('status', AppointmentStatus::PendingPayment)
             ->whereNotNull('hold_expires_at')
             ->where('hold_expires_at', '<=', now())
-            ->chunkById(200, function ($appointments) use (&$released): void {
+            ->chunkById(200, function ($appointments) use (&$released, $waitlist): void {
                 foreach ($appointments as $appointment) {
                     $appointment->update([
                         'status' => AppointmentStatus::Expired,
                         'hold_expires_at' => null,
                     ]);
+
+                    $waitlist->slotFreed($appointment->doctor_id, $appointment->start_at, $appointment->patient_id);
 
                     $released++;
                 }

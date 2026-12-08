@@ -50,7 +50,7 @@ class User extends Authenticatable
     {
         return Attribute::get(fn (): ?string => $this->image_path === null
             ? null
-            : Storage::disk(config('nadara.uploads.disk'))->url($this->image_path));
+            : Storage::disk(config('beauty.uploads.disk'))->url($this->image_path));
     }
 
     /**
@@ -62,7 +62,7 @@ class User extends Authenticatable
             return;
         }
 
-        Storage::disk(config('nadara.uploads.disk'))->delete($this->image_path);
+        Storage::disk(config('beauty.uploads.disk'))->delete($this->image_path);
 
         $this->update(['image_path' => null]);
     }
@@ -109,6 +109,16 @@ class User extends Authenticatable
     public function doctorProfile(): HasOne
     {
         return $this->hasOne(DoctorProfile::class, 'user_id');
+    }
+
+    /**
+     * Receipts this doctor sent to renew their subscription.
+     *
+     * @return HasMany<SubscriptionRenewal, $this>
+     */
+    public function subscriptionRenewals(): HasMany
+    {
+        return $this->hasMany(SubscriptionRenewal::class, 'doctor_id');
     }
 
     /**

@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Nadara API v1",
-    "description": "Nadara clinic platform API.\n\nSign-in is split by portal: each front end has a door of its own, and the token it\nhands back is stamped with that portal. A token minted at one door does not open\nanother, so \"Login as PATIENT\" then calling an admin route is a 403, not a 200.\n\nPortals:\n- Patient      POST /auth/login          (also /auth/register)\n- Clinic       POST /clinic/auth/login   (doctor and secretary share it)\n- Back office  POST /admin/auth/login\n\nShared, whichever door opened the session: /auth/me, /auth/logout,\n/auth/logout-all and /auth/reset-password. Each portal has its own\nforgot-password, and the reset link follows the account owner, not the endpoint.\n\nSetup:\n1. Run `php artisan serve` in the Backend folder.\n2. Run `php artisan migrate:fresh --seed` once to get the demo accounts.\n3. Send the Login request for the portal you want. The token is saved into\n   the {{token}} variable automatically, replacing whatever was there.\n\nDemo accounts (password: `password`):\n- admin@nadara.test      back office\n- doctor@nadara.test     clinic\n- secretary@nadara.test  clinic\n- patient@nadara.test    patient\n\nThe Arabic demo set from DemoSeeder uses the password `nadara2026`:\n- layla@nadara.test      clinic (doctor)\n- sana@nadara.test       clinic (secretary)\n- sara.demo@nadara.test  patient (and five more *.demo@nadara.test)\n\nFolder 6 checks the split itself: the same correct password is rejected at the\nwrong door, and it reads exactly like a wrong password so probing reveals nothing.\n\nFolders 11 to 16 cover sprints 4 and 5: staff accounts, subscriptions and the audit log for the admin;\nday to day clinic work under /staff; the doctor's own tools under /doctor; and in-app\nnotifications. Each folder says which login it needs. Ids are passed between requests\nthrough collection variables, so run a folder top to bottom.",
+    "name": "Beauty API v1",
+    "description": "Beauty clinic platform API.\n\nSign-in is split by portal: each front end has a door of its own, and the token it\nhands back is stamped with that portal. A token minted at one door does not open\nanother, so \"Login as PATIENT\" then calling an admin route is a 403, not a 200.\n\nPortals:\n- Patient      POST /auth/login          (also /auth/register)\n- Clinic       POST /clinic/auth/login   (doctor and secretary share it)\n- Back office  POST /admin/auth/login\n\nShared, whichever door opened the session: /auth/me, /auth/logout,\n/auth/logout-all and /auth/reset-password. Each portal has its own\nforgot-password, and the reset link follows the account owner, not the endpoint.\n\nSetup:\n1. Run `php artisan serve` in the Backend folder.\n2. Run `php artisan migrate:fresh --seed` once to get the demo accounts.\n3. Send the Login request for the portal you want. The token is saved into\n   the {{token}} variable automatically, replacing whatever was there.\n\nDemo accounts (password: `password`):\n- admin@beauty.test      back office\n- doctor@beauty.test     clinic\n- secretary@beauty.test  clinic\n- patient@beauty.test    patient\n\nThe Arabic demo set from DemoSeeder uses the password `beauty2026`:\n- layla@beauty.test      clinic (doctor)\n- sana@beauty.test       clinic (secretary)\n- sara.demo@beauty.test  patient (and five more *.demo@beauty.test)\n\nFolder 6 checks the split itself: the same correct password is rejected at the\nwrong door, and it reads exactly like a wrong password so probing reveals nothing.\n\nFolders 11 to 16 cover sprints 4 and 5: staff accounts, subscriptions and the audit log for the admin;\nday to day clinic work under /staff; the doctor's own tools under /doctor; and in-app\nnotifications. Each folder says which login it needs. Ids are passed between requests\nthrough collection variables, so run a folder top to bottom.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -184,7 +184,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@nadara.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
+              "raw": "{\n  \"email\": \"admin@beauty.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
             }
           }
         },
@@ -226,7 +226,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"patient@nadara.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
+              "raw": "{\n  \"email\": \"patient@beauty.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
             }
           }
         },
@@ -269,7 +269,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"doctor@nadara.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
+              "raw": "{\n  \"email\": \"doctor@beauty.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
             }
           }
         },
@@ -313,7 +313,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"secretary@nadara.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
+              "raw": "{\n  \"email\": \"secretary@beauty.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
             }
           }
         },
@@ -359,7 +359,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"patient@nadara.test\"\n}"
+              "raw": "{\n  \"email\": \"patient@beauty.test\"\n}"
             }
           }
         },
@@ -402,7 +402,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"doctor@nadara.test\"\n}"
+              "raw": "{\n  \"email\": \"doctor@beauty.test\"\n}"
             }
           }
         },
@@ -445,7 +445,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@nadara.test\"\n}"
+              "raw": "{\n  \"email\": \"admin@beauty.test\"\n}"
             }
           }
         },
@@ -472,7 +472,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"token\": \"PASTE-THE-TOKEN-FROM-THE-EMAIL\",\n  \"email\": \"patient@nadara.test\",\n  \"password\": \"new-password-123\",\n  \"password_confirmation\": \"new-password-123\"\n}",
+              "raw": "{\n  \"token\": \"PASTE-THE-TOKEN-FROM-THE-EMAIL\",\n  \"email\": \"patient@beauty.test\",\n  \"password\": \"new-password-123\",\n  \"password_confirmation\": \"new-password-123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2349,7 +2349,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"د. سامي الخطيب\",\n  \"email\": \"sami.{{$timestamp}}@nadara.test\",\n  \"phone\": \"+97059{{$randomInt}}{{$randomInt}}\",\n  \"password\": \"Str0ng-Passw0rd!\",\n  \"specialty\": \"Dermatology\"\n}",
+              "raw": "{\n  \"name\": \"د. سامي الخطيب\",\n  \"email\": \"sami.{{$timestamp}}@beauty.test\",\n  \"phone\": \"+97059{{$randomInt}}{{$randomInt}}\",\n  \"password\": \"Str0ng-Passw0rd!\",\n  \"specialty\": \"Dermatology\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2473,7 +2473,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"رنا\",\n  \"email\": \"rana.{{$timestamp}}@nadara.test\",\n  \"phone\": \"+97056{{$randomInt}}{{$randomInt}}\",\n  \"password\": \"Str0ng-Passw0rd!\"\n}",
+              "raw": "{\n  \"name\": \"رنا\",\n  \"email\": \"rana.{{$timestamp}}@beauty.test\",\n  \"phone\": \"+97056{{$randomInt}}{{$randomInt}}\",\n  \"password\": \"Str0ng-Passw0rd!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2653,7 +2653,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Duplicate\",\n  \"email\": \"doctor@nadara.test\",\n  \"phone\": \"+970590000000\",\n  \"password\": \"Str0ng-Passw0rd!\"\n}",
+              "raw": "{\n  \"name\": \"Duplicate\",\n  \"email\": \"doctor@beauty.test\",\n  \"phone\": \"+970590000000\",\n  \"password\": \"Str0ng-Passw0rd!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4405,7 +4405,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"doctor@nadara.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
+              "raw": "{\n  \"email\": \"doctor@beauty.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
             }
           }
         },
@@ -4450,7 +4450,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"patient@nadara.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
+              "raw": "{\n  \"email\": \"patient@beauty.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
             }
           }
         },
@@ -4495,7 +4495,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"patient@nadara.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
+              "raw": "{\n  \"email\": \"patient@beauty.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
             }
           }
         },
@@ -4540,7 +4540,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@nadara.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
+              "raw": "{\n  \"email\": \"admin@beauty.test\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}"
             }
           }
         },

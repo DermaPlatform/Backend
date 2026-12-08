@@ -11,6 +11,7 @@ enum AppointmentStatus: string
     case Expired = 'expired';
     case Rejected = 'rejected';
     case Cancelled = 'cancelled';
+    case NoShow = 'no_show';
 
     /**
      * Statuses that occupy a calendar slot and must be subtracted from availability.

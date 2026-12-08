@@ -87,11 +87,18 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth', fn (Request $request): Limit => Limit::perMinute(20)->by($request->ip()));
 
         /*
+         * The assistant's AI service has a small per-minute quota on its free
+         * tier, so one patient typing fast must not use it up for everyone.
+         */
+        RateLimiter::for('assistant', fn (Request $request): Limit => Limit::perMinute(6)
+            ->by($request->user()?->id ?: $request->ip()));
+
+        /*
          * The ceiling for everything else. Keyed by the signed in user so
          * people behind one shared address, a clinic or a campus, do not
          * spend each other's allowance.
          */
-        RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute((int) config('nadara.rate_limit_per_minute'))
+        RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute((int) config('beauty.rate_limit_per_minute'))
             ->by($request->user()?->id ?: $request->ip()));
     }
 }

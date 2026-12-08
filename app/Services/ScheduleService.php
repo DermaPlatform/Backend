@@ -77,7 +77,7 @@ class ScheduleService
      */
     public function strandedByException(int $doctorId, string $date, ?string $startsAt, ?string $endsAt): int
     {
-        $day = CarbonImmutable::parse($date, config('nadara.clinic_timezone'))->startOfDay();
+        $day = CarbonImmutable::parse($date, config('beauty.clinic_timezone'))->startOfDay();
 
         $windowStart = $startsAt === null ? $day : $day->setTimeFromTimeString($startsAt);
         $windowEnd = $endsAt === null ? $day->addDay() : $day->setTimeFromTimeString($endsAt);
@@ -101,7 +101,7 @@ class ScheduleService
      */
     public function isWorking(int $doctorId, CarbonImmutable $start, CarbonImmutable $end): bool
     {
-        $timezone = config('nadara.clinic_timezone');
+        $timezone = config('beauty.clinic_timezone');
         $localStart = $start->timezone($timezone);
         $localEnd = $end->timezone($timezone);
 
@@ -149,7 +149,7 @@ class ScheduleService
             ->where('start_at', '>', now())
             ->occupyingSlot()
             ->pluck('start_at')
-            ->map(fn (CarbonImmutable $startAt): CarbonImmutable => $startAt->timezone(config('nadara.clinic_timezone')));
+            ->map(fn (CarbonImmutable $startAt): CarbonImmutable => $startAt->timezone(config('beauty.clinic_timezone')));
     }
 
     /**

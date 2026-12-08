@@ -65,7 +65,7 @@ it('starts a doctor created by the admin on a dated trial', function (): void {
     $this->actingAsPortal($this->admin)
         ->postJson(route('api.v1.admin.doctors.store'), [
             'name' => 'د. سامي',
-            'email' => 'sami@nadara.test',
+            'email' => 'sami@beauty.test',
             'phone' => '+970599000111',
             'password' => 'Str0ng-Passw0rd!',
         ])
@@ -126,7 +126,7 @@ it('lists doctors soonest to run out first and filters by standing', function ()
 
 it('extends a subscription and brings a lapsed doctor back', function (): void {
     $doctor = doctorWithSubscription(SubscriptionStatus::Expired, now()->subDays(40));
-    $endsAt = now(config('nadara.clinic_timezone'))->addMonth();
+    $endsAt = now(config('beauty.clinic_timezone'))->addMonth();
 
     expect($doctor->isBookableDoctor())->toBeFalse();
 

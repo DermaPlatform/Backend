@@ -10,34 +10,47 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Realistic dermatology catalog so the API can be demoed without hand entry.
+ * An Arabic cosmetic clinic catalog so the platform can be demoed without
+ * hand entry. Prices here are the catalog's reference price; each doctor sets
+ * their own on the services they offer.
  */
 class CatalogSeeder extends Seeder
 {
+    public const CONSULTATIONS = 'الاستشارات والفحص';
+
+    public const INJECTABLES = 'الحقن التجميلية';
+
+    public const LASER = 'الليزر';
+
+    public const SKINCARE = 'العناية بالبشرة';
+
     /**
      * @var array<string, array<int, array{name: string, price: float, description: string}>>
      */
     private array $catalog = [
-        'Medical Dermatology' => [
-            ['name' => 'General Skin Examination', 'price' => 60.00, 'description' => 'Full skin assessment with a dermatologist.'],
-            ['name' => 'Acne Treatment Consultation', 'price' => 75.00, 'description' => 'Assessment and treatment plan for acne and post-acne marks.'],
-            ['name' => 'Eczema & Psoriasis Follow-up', 'price' => 70.00, 'description' => 'Ongoing management of chronic inflammatory skin conditions.'],
-            ['name' => 'Mole & Lesion Check', 'price' => 90.00, 'description' => 'Dermoscopic examination of moles and suspicious lesions.'],
+        self::CONSULTATIONS => [
+            ['name' => 'استشارة تجميلية', 'price' => 50.00, 'description' => 'جلسة تقييم مع الطبيبة لتحديد احتياجات بشرتك ووضع خطة علاج تجميلية مناسبة.'],
+            ['name' => 'فحص جلدي شامل', 'price' => 60.00, 'description' => 'تقييم كامل لحالة الجلد والشعر والأظافر مع خطة عناية.'],
+            ['name' => 'علاج حب الشباب وآثاره', 'price' => 75.00, 'description' => 'بروتوكول متدرّج لحب الشباب وآثاره مع متابعة دورية.'],
+            ['name' => 'استشارة تجميلية عن بُعد', 'price' => 50.00, 'description' => 'صف حالتك مع صور، وتصلك إجابة مكتوبة من الطبيبة خلال 24 ساعة.'],
         ],
-        'Cosmetic Dermatology' => [
-            ['name' => 'Chemical Peel', 'price' => 150.00, 'description' => 'Exfoliating peel for tone, texture and pigmentation.'],
-            ['name' => 'Botox Injection Session', 'price' => 320.00, 'description' => 'Targeted injections for expression lines.'],
-            ['name' => 'Dermal Filler Session', 'price' => 400.00, 'description' => 'Volume restoration and contouring with dermal fillers.'],
+        self::INJECTABLES => [
+            ['name' => 'بوتوكس لخطوط التعبير', 'price' => 320.00, 'description' => 'حقن دقيقة لتنعيم خطوط الجبهة وحول العينين بمظهر طبيعي.'],
+            ['name' => 'فيلر الشفاه', 'price' => 400.00, 'description' => 'تحديد وترطيب الشفاه وإبراز حجمها بتدرّج يناسب ملامح الوجه.'],
+            ['name' => 'فيلر الخدود ونحت الوجه', 'price' => 450.00, 'description' => 'استعادة امتلاء الخدود وتحديد خط الفك لملامح أكثر تناسقاً.'],
+            ['name' => 'إبر النضارة (ميزوثيرابي)', 'price' => 200.00, 'description' => 'فيتامينات وأحماض هيالورونيك تحقن سطحياً لإشراقة وترطيب البشرة.'],
         ],
-        'Laser Treatments' => [
-            ['name' => 'Laser Hair Removal - Small Area', 'price' => 120.00, 'description' => 'Single session for a small treatment area.'],
-            ['name' => 'Laser Hair Removal - Large Area', 'price' => 250.00, 'description' => 'Single session for a large treatment area.'],
-            ['name' => 'Laser Pigmentation Treatment', 'price' => 280.00, 'description' => 'Targets sun spots, melasma and uneven pigmentation.'],
+        self::LASER => [
+            ['name' => 'إزالة الشعر بالليزر - منطقة صغيرة', 'price' => 120.00, 'description' => 'جلسة ليزر لمنطقة صغيرة مثل الوجه أو الإبطين.'],
+            ['name' => 'إزالة الشعر بالليزر - منطقة كبيرة', 'price' => 250.00, 'description' => 'جلسة ليزر لمنطقة كبيرة مثل الساقين أو الظهر.'],
+            ['name' => 'علاج التصبغات بالليزر', 'price' => 280.00, 'description' => 'يستهدف الكلف والنمش وبقع الشمس لتوحيد لون البشرة.'],
+            ['name' => 'تقشير بالليزر الكربوني', 'price' => 220.00, 'description' => 'تنظيف عميق للمسام وتقليل الدهون مع إشراقة فورية.'],
         ],
-        'Skincare & Routine Care' => [
-            ['name' => 'Deep Cleansing Facial', 'price' => 85.00, 'description' => 'Professional cleansing, extraction and hydration.'],
-            ['name' => 'Hydrafacial Session', 'price' => 180.00, 'description' => 'Multi-step resurfacing and hydration treatment.'],
-            ['name' => 'Skincare Routine Consultation', 'price' => 50.00, 'description' => 'Personalised product and routine recommendations.'],
+        self::SKINCARE => [
+            ['name' => 'هيدرافيشل', 'price' => 180.00, 'description' => 'تنظيف وتقشير وترطيب عميق بخطوات متعددة في جلسة واحدة.'],
+            ['name' => 'تنظيف بشرة عميق', 'price' => 85.00, 'description' => 'تنظيف احترافي واستخراج الرؤوس السوداء وترطيب.'],
+            ['name' => 'تقشير كيميائي', 'price' => 150.00, 'description' => 'علاج التصبغات وآثار الحبوب بأحماض طبية آمنة.'],
+            ['name' => 'ديرمابن (الإبر الدقيقة)', 'price' => 230.00, 'description' => 'تحفيز الكولاجين لعلاج الندبات والمسام الواسعة وتجديد البشرة.'],
         ],
     ];
 
@@ -64,108 +77,78 @@ class CatalogSeeder extends Seeder
 
     private function seedDoctors(): void
     {
-        $generalExamination = Service::query()
-            ->where('name', 'General Skin Examination')
-            ->firstOrFail();
+        $service = fn (string $name): int => Service::query()->where('name', $name)->firstOrFail()->id;
 
-        $acneConsultation = Service::query()
-            ->where('name', 'Acne Treatment Consultation')
-            ->firstOrFail();
-
-        $moleCheck = Service::query()
-            ->where('name', 'Mole & Lesion Check')
-            ->firstOrFail();
-
-        $layla = User::query()
-            ->where('email', 'doctor@nadara.test')
+        $rana = User::query()
+            ->where('email', 'doctor@beauty.test')
             ->firstOrFail();
 
         $omar = User::factory()->doctor()->create([
-            'name' => 'Dr. Omar Haddad',
-            'email' => 'omar@nadara.test',
+            'name' => 'د. عمر الخطيب',
+            'email' => 'omar@beauty.test',
             'phone' => '0590000004',
         ]);
 
-        $samir = User::factory()->doctor()->create([
-            'name' => 'Dr. Samir Nasser',
-            'email' => 'samir@nadara.test',
+        $samer = User::factory()->doctor()->create([
+            'name' => 'د. سامر ناصر',
+            'email' => 'samir@beauty.test',
             'phone' => '0590000005',
             'is_active' => false,
         ]);
 
         $noor = User::factory()->doctor()->create([
-            'name' => 'Dr. Noor Saleh',
-            'email' => 'noor@nadara.test',
+            'name' => 'د. نور صالح',
+            'email' => 'noor@beauty.test',
             'phone' => '0590000006',
         ]);
 
         $this->configureDoctor(
-            $layla,
-            specialty: 'Dermatology',
+            $rana,
+            specialty: 'طب التجميل',
             acceptsOnlineConsultations: true,
             subscriptionStatus: SubscriptionStatus::Active,
             subscriptionEndsAt: now()->addYear(),
             services: [
-                $generalExamination->id => [
-                    'price' => 60.00,
-                    'duration_minutes' => 30,
-                    'is_active' => true,
-                ],
-                $acneConsultation->id => [
-                    'price' => 75.00,
-                    'duration_minutes' => 45,
-                    'is_active' => true,
-                ],
+                $service('استشارة تجميلية') => ['price' => 50.00, 'duration_minutes' => 30, 'is_active' => true],
+                $service('بوتوكس لخطوط التعبير') => ['price' => 320.00, 'duration_minutes' => 30, 'is_active' => true],
+                $service('فيلر الشفاه') => ['price' => 400.00, 'duration_minutes' => 45, 'is_active' => true],
+                $service('هيدرافيشل') => ['price' => 180.00, 'duration_minutes' => 60, 'is_active' => true],
             ],
         );
 
         $this->configureDoctor(
             $omar,
-            specialty: 'Cosmetic Dermatology',
+            specialty: 'الليزر والعناية بالبشرة',
             acceptsOnlineConsultations: true,
             subscriptionStatus: SubscriptionStatus::Active,
             subscriptionEndsAt: now()->addYear(),
             services: [
-                $generalExamination->id => [
-                    'price' => 85.00,
-                    'duration_minutes' => 45,
-                    'is_active' => true,
-                ],
-                $moleCheck->id => [
-                    'price' => 110.00,
-                    'duration_minutes' => 30,
-                    'is_active' => true,
-                ],
+                $service('إزالة الشعر بالليزر - منطقة صغيرة') => ['price' => 110.00, 'duration_minutes' => 30, 'is_active' => true],
+                $service('إزالة الشعر بالليزر - منطقة كبيرة') => ['price' => 240.00, 'duration_minutes' => 60, 'is_active' => true],
+                $service('علاج التصبغات بالليزر') => ['price' => 280.00, 'duration_minutes' => 45, 'is_active' => true],
+                $service('تقشير بالليزر الكربوني') => ['price' => 220.00, 'duration_minutes' => 45, 'is_active' => true],
             ],
         );
 
         $this->configureDoctor(
-            $samir,
-            specialty: 'Clinical Dermatology',
+            $samer,
+            specialty: 'الحقن التجميلية',
             acceptsOnlineConsultations: false,
             subscriptionStatus: SubscriptionStatus::Active,
             subscriptionEndsAt: now()->addYear(),
             services: [
-                $generalExamination->id => [
-                    'price' => 55.00,
-                    'duration_minutes' => 30,
-                    'is_active' => true,
-                ],
+                $service('فيلر الخدود ونحت الوجه') => ['price' => 450.00, 'duration_minutes' => 45, 'is_active' => true],
             ],
         );
 
         $this->configureDoctor(
             $noor,
-            specialty: 'Dermatology',
+            specialty: 'طب التجميل',
             acceptsOnlineConsultations: true,
             subscriptionStatus: SubscriptionStatus::Expired,
             subscriptionEndsAt: now()->subDay(),
             services: [
-                $generalExamination->id => [
-                    'price' => 65.00,
-                    'duration_minutes' => 30,
-                    'is_active' => true,
-                ],
+                $service('إبر النضارة (ميزوثيرابي)') => ['price' => 200.00, 'duration_minutes' => 30, 'is_active' => true],
             ],
         );
     }

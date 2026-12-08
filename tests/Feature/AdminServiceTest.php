@@ -147,7 +147,7 @@ it('keeps the deleted service row on record for past bookings', function (): voi
 });
 
 it('creates a service with an uploaded image', function (): void {
-    Storage::fake(config('nadara.uploads.disk'));
+    Storage::fake(config('beauty.uploads.disk'));
 
     $response = $this->actingAsPortal($this->admin)
         ->post(route('api.v1.admin.services.store'), [
@@ -161,7 +161,7 @@ it('creates a service with an uploaded image', function (): void {
     $service = Service::firstWhere('name', 'Laser Session');
 
     expect($service->image_path)->not->toBeNull();
-    Storage::disk(config('nadara.uploads.disk'))->assertExists($service->image_path);
+    Storage::disk(config('beauty.uploads.disk'))->assertExists($service->image_path);
     expect($response->json('data.image_url'))->toContain($service->image_path);
 });
 
@@ -177,7 +177,7 @@ it('creates a service without an image', function (): void {
 });
 
 it('replaces the service image and deletes the previous file', function (): void {
-    Storage::fake(config('nadara.uploads.disk'));
+    Storage::fake(config('beauty.uploads.disk'));
 
     $service = Service::factory()->for($this->category, 'category')->create();
 
@@ -198,12 +198,12 @@ it('replaces the service image and deletes the previous file', function (): void
     $secondPath = $service->refresh()->image_path;
 
     expect($secondPath)->not->toBe($firstPath);
-    Storage::disk(config('nadara.uploads.disk'))->assertMissing($firstPath);
-    Storage::disk(config('nadara.uploads.disk'))->assertExists($secondPath);
+    Storage::disk(config('beauty.uploads.disk'))->assertMissing($firstPath);
+    Storage::disk(config('beauty.uploads.disk'))->assertExists($secondPath);
 });
 
 it('removes the service image', function (): void {
-    Storage::fake(config('nadara.uploads.disk'));
+    Storage::fake(config('beauty.uploads.disk'));
 
     $service = Service::factory()->for($this->category, 'category')->create();
 
@@ -221,11 +221,11 @@ it('removes the service image', function (): void {
         ->assertJsonPath('data.image_url', null);
 
     expect($service->refresh()->image_path)->toBeNull();
-    Storage::disk(config('nadara.uploads.disk'))->assertMissing($path);
+    Storage::disk(config('beauty.uploads.disk'))->assertMissing($path);
 });
 
 it('rejects an invalid service image', function (UploadedFile $file): void {
-    Storage::fake(config('nadara.uploads.disk'));
+    Storage::fake(config('beauty.uploads.disk'));
 
     $service = Service::factory()->for($this->category, 'category')->create();
 
@@ -236,7 +236,7 @@ it('rejects an invalid service image', function (UploadedFile $file): void {
 })->with([
     'not an image' => fn () => UploadedFile::fake()->create('report.pdf', 100, 'application/pdf'),
     'unsupported type' => fn () => UploadedFile::fake()->image('scan.gif'),
-    'too large' => fn () => UploadedFile::fake()->image('huge.jpg')->size(config('nadara.uploads.image_max_kb') + 1),
+    'too large' => fn () => UploadedFile::fake()->image('huge.jpg')->size(config('beauty.uploads.image_max_kb') + 1),
 ]);
 
 it('exposes the service image in the public catalog', function (): void {

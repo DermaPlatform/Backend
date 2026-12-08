@@ -6,7 +6,7 @@ use App\Models\User;
  * US-022 — the ceiling on requests across the whole API.
  */
 beforeEach(function (): void {
-    config(['nadara.rate_limit_per_minute' => 3]);
+    config(['beauty.rate_limit_per_minute' => 3]);
 });
 
 it('answers 429 once a visitor passes the limit', function (): void {

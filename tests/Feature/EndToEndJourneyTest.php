@@ -19,13 +19,13 @@ use Illuminate\Testing\TestResponse;
  * each piece still passes its own tests.
  */
 it('carries a clinic and a patient from first sign in to income', function (): void {
-    Storage::fake(config('nadara.uploads.private_disk'));
+    Storage::fake(config('beauty.uploads.private_disk'));
 
-    $timezone = config('nadara.clinic_timezone');
+    $timezone = config('beauty.clinic_timezone');
     // A Monday morning.
     $this->travelTo(CarbonImmutable::parse('2026-09-14 08:00', $timezone));
 
-    User::factory()->admin()->create(['email' => 'admin@nadara.test']);
+    User::factory()->admin()->create(['email' => 'admin@beauty.test']);
     $service = Service::factory()->create(['name' => 'Laser']);
 
     /** Send a request as whoever holds this token. */
@@ -45,26 +45,19 @@ it('carries a clinic and a patient from first sign in to income', function (): v
         'password' => $password,
     ])->assertOk()->json('data.token');
 
-    // 1. The admin opens the clinic: a doctor on trial and their secretary.
-    $admin = $login('api.v1.admin.auth.login', 'admin@nadara.test', 'password');
+    // 1. The admin opens the clinic: a doctor on trial.
+    $admin = $login('api.v1.admin.auth.login', 'admin@beauty.test', 'password');
 
     $doctorId = $as($admin, 'POST', route('api.v1.admin.doctors.store'), [
         'name' => 'د. ليلى',
-        'email' => 'layla@nadara.test',
+        'email' => 'layla@beauty.test',
         'phone' => '+970599000001',
         'password' => 'clinic-password',
         'specialty' => 'Dermatology',
     ])->assertCreated()->assertJsonPath('data.subscription.status', 'trial')->json('data.id');
 
-    $as($admin, 'POST', route('api.v1.admin.doctors.secretaries.store', $doctorId), [
-        'name' => 'سناء',
-        'email' => 'sana@nadara.test',
-        'phone' => '+970599000002',
-        'password' => 'clinic-password',
-    ])->assertCreated();
-
     // 2. The doctor sets the clinic up: a price, a shift, online consultations on.
-    $doctor = $login('api.v1.clinic.auth.login', 'layla@nadara.test', 'clinic-password');
+    $doctor = $login('api.v1.clinic.auth.login', 'layla@beauty.test', 'clinic-password');
 
     // Not bookable yet: nothing priced.
     $as(null, 'GET', route('api.v1.doctors.index', ['service_id' => $service->id]))->assertJsonCount(0, 'data');
@@ -122,17 +115,19 @@ it('carries a clinic and a patient from first sign in to income', function (): v
         'method' => 'bank_transfer',
     ])->assertCreated();
 
-    // 5. The secretary reviews the receipt, which confirms the appointment on its own.
-    $secretary = $login('api.v1.clinic.auth.login', 'sana@nadara.test', 'clinic-password');
+    // 5. The doctor is told a receipt is waiting, and reviewing it confirms the appointment on its own.
+    $as($doctor, 'GET', route('api.v1.notifications.index'))
+        ->assertJsonPath('data.0.kind', 'payment.submitted')
+        ->assertJsonPath('data.0.details.appointment_id', $appointmentId);
 
-    $paymentId = $as($secretary, 'GET', route('api.v1.staff.payments.index', ['status' => 'submitted']))
+    $paymentId = $as($doctor, 'GET', route('api.v1.staff.payments.index', ['status' => 'submitted']))
         ->assertOk()
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.patient.name', 'سارة')
         ->json('data.0.id');
 
-    $as($secretary, 'GET', route('api.v1.appointments.receipt.show', $appointmentId))->assertOk();
-    $as($secretary, 'POST', route('api.v1.payments.verify', $paymentId))->assertOk();
+    $as($doctor, 'GET', route('api.v1.appointments.receipt.show', $appointmentId))->assertOk();
+    $as($doctor, 'POST', route('api.v1.payments.verify', $paymentId))->assertOk();
 
     $as($patient, 'GET', route('api.v1.appointments.show', $appointmentId))
         ->assertJsonPath('data.status', 'approved')
@@ -149,19 +144,13 @@ it('carries a clinic and a patient from first sign in to income', function (): v
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', $appointmentId);
 
-    $as($secretary, 'POST', route('api.v1.staff.appointments.complete', $appointmentId))
+    $as($doctor, 'POST', route('api.v1.staff.appointments.complete', $appointmentId))
         ->assertOk()
         ->assertJsonPath('data.status', 'completed');
 
     $as($doctor, 'PUT', route('api.v1.doctor.medical-notes.update', $appointmentId), [
         'notes' => 'Session one done. Review in four weeks.',
     ])->assertOk();
-
-    // The secretary runs the calendar and the money, and stops at the note.
-    $as($secretary, 'GET', route('api.v1.doctor.medical-notes.show', $appointmentId))->assertForbidden();
-    $as($secretary, 'GET', route('api.v1.staff.patients.index'))
-        ->assertJsonCount(1, 'data')
-        ->assertJsonMissingPath('data.0.birth_date');
 
     // 7. The same patient opens an online consultation, pays, and is answered.
     $consultationId = $as($patient, 'POST', route('api.v1.consultations.store'), [
@@ -174,13 +163,10 @@ it('carries a clinic and a patient from first sign in to income', function (): v
         'receipt' => UploadedFile::fake()->image('receipt.jpg'),
     ])->assertCreated();
 
-    // Not open to the doctor until the money is confirmed, and never to the secretary.
-    $as($secretary, 'GET', route('api.v1.consultations.show', $consultationId))->assertForbidden();
-
-    $consultationPaymentId = $as($secretary, 'GET', route('api.v1.staff.payments.index', ['status' => 'submitted']))
+    $consultationPaymentId = $as($doctor, 'GET', route('api.v1.staff.payments.index', ['status' => 'submitted']))
         ->assertJsonCount(1, 'data')
         ->json('data.0.id');
-    $as($secretary, 'POST', route('api.v1.payments.verify', $consultationPaymentId))->assertOk();
+    $as($doctor, 'POST', route('api.v1.payments.verify', $consultationPaymentId))->assertOk();
 
     $this->travel(20)->minutes();
 
@@ -210,13 +196,12 @@ it('carries a clinic and a patient from first sign in to income', function (): v
     // 9. The admin sees the whole trail and extends the subscription once the doctor pays.
     expect(AuditLog::query()->orderBy('id')->pluck('action')->all())->toBe([
         AuditAction::AccountCreated,
-        AuditAction::AccountCreated,
         AuditAction::PaymentVerified,
         AuditAction::AppointmentCompleted,
         AuditAction::PaymentVerified,
     ]);
 
-    $as($admin, 'GET', route('api.v1.admin.audit-logs.index'))->assertOk()->assertJsonCount(5, 'data');
+    $as($admin, 'GET', route('api.v1.admin.audit-logs.index'))->assertOk()->assertJsonCount(4, 'data');
 
     $as($admin, 'POST', route('api.v1.admin.doctors.extend-subscription', $doctorId), [
         'ends_at' => '2026-12-31',

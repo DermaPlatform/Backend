@@ -29,7 +29,7 @@ class StoreScheduleExceptionRequest extends FormRequest
             'date' => [
                 'required',
                 'date_format:Y-m-d',
-                'after_or_equal:'.CarbonImmutable::now(config('nadara.clinic_timezone'))->toDateString(),
+                'after_or_equal:'.CarbonImmutable::now(config('beauty.clinic_timezone'))->toDateString(),
             ],
             'starts_at' => ['nullable', 'required_with:ends_at', 'date_format:H:i'],
             'ends_at' => ['nullable', 'required_with:starts_at', 'date_format:H:i', 'after:starts_at'],

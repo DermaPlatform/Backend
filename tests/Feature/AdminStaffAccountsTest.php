@@ -17,7 +17,7 @@ function doctorPayload(array $overrides = []): array
 {
     return [
         'name' => 'د. سامي الخطيب',
-        'email' => 'sami@nadara.test',
+        'email' => 'sami@beauty.test',
         'phone' => '+970599000111',
         'password' => 'Str0ng-Passw0rd!',
         'specialty' => 'Dermatology',
@@ -52,16 +52,16 @@ it('blocks everyone but the admin from staff accounts', function (string $state,
 
 it('creates a doctor on trial with a profile', function (): void {
     $this->actingAsPortal($this->admin)
-        ->postJson(route('api.v1.admin.doctors.store'), doctorPayload(['email' => 'Sami@Nadara.test']))
+        ->postJson(route('api.v1.admin.doctors.store'), doctorPayload(['email' => 'Sami@Beauty.test']))
         ->assertCreated()
-        ->assertJsonPath('data.email', 'sami@nadara.test')
+        ->assertJsonPath('data.email', 'sami@beauty.test')
         ->assertJsonPath('data.role', 'doctor')
         ->assertJsonPath('data.is_active', true)
         ->assertJsonPath('data.specialty', 'Dermatology')
         ->assertJsonPath('data.subscription.status', 'trial')
         ->assertJsonMissingPath('data.password');
 
-    $doctor = User::where('email', 'sami@nadara.test')->firstOrFail();
+    $doctor = User::where('email', 'sami@beauty.test')->firstOrFail();
 
     expect($doctor->role)->toBe(UserRole::Doctor)
         ->and($doctor->email_verified_at)->not->toBeNull()
@@ -78,13 +78,13 @@ it('lets a created doctor sign in through the clinic portal', function (): void 
     $this->app['auth']->forgetGuards();
 
     $this->postJson(route('api.v1.clinic.auth.login'), [
-        'email' => 'sami@nadara.test',
+        'email' => 'sami@beauty.test',
         'password' => 'Str0ng-Passw0rd!',
     ])->assertOk();
 });
 
 it('rejects a doctor with a taken email or phone', function (): void {
-    User::factory()->create(['email' => 'sami@nadara.test', 'phone' => '+970599000111']);
+    User::factory()->create(['email' => 'sami@beauty.test', 'phone' => '+970599000111']);
 
     $this->actingAsPortal($this->admin)
         ->postJson(route('api.v1.admin.doctors.store'), doctorPayload())
@@ -135,7 +135,7 @@ it('answers 404 when the id is not a doctor', function (): void {
     $this->postJson(route('api.v1.admin.doctors.toggle-active', $patient))
         ->assertNotFound();
 
-    $this->postJson(route('api.v1.admin.doctors.secretaries.store', $patient), doctorPayload())
+    $this->getJson(route('api.v1.admin.doctors.secretaries.index', $patient))
         ->assertNotFound();
 });
 
@@ -203,27 +203,14 @@ it('has no route to delete a doctor', function (): void {
     $this->assertDatabaseHas('users', ['id' => $doctor->id]);
 });
 
-it('creates a secretary tied to the doctor in the url', function (): void {
+it('has no route to create a secretary', function (): void {
     $doctor = User::factory()->doctor()->create();
-    $other = User::factory()->doctor()->create();
 
     $this->actingAsPortal($this->admin)
-        ->postJson(route('api.v1.admin.doctors.secretaries.store', $doctor), doctorPayload([
-            'doctor_id' => $other->id,
-            'role' => 'admin',
-        ]))
-        ->assertCreated()
-        ->assertJsonPath('data.role', 'secretary')
-        ->assertJsonPath('data.doctor_id', $doctor->id)
-        ->assertJsonMissingPath('data.subscription');
+        ->postJson('/api/v1/admin/doctors/'.$doctor->id.'/secretaries', doctorPayload())
+        ->assertStatus(405);
 
-    $this->getJson(route('api.v1.admin.doctors.secretaries.index', $doctor))
-        ->assertOk()
-        ->assertJsonCount(1, 'data');
-
-    $this->getJson(route('api.v1.admin.doctors.secretaries.index', $other))
-        ->assertOk()
-        ->assertJsonCount(0, 'data');
+    expect(User::where('role', 'secretary')->exists())->toBeFalse();
 });
 
 it('updates and deactivates a secretary', function (): void {

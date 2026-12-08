@@ -46,6 +46,15 @@ class AppointmentPolicy
     /**
      * Uploading the receipt is the patient's own step.
      */
+    /**
+     * Moving is the patient's own choice, like cancelling. The clinic moves
+     * nothing on its own: it cancels with a reason and the patient rebooks.
+     */
+    public function reschedule(User $user, Appointment $appointment): bool
+    {
+        return $user->role === UserRole::Patient && $user->id === $appointment->patient_id;
+    }
+
     public function payFor(User $user, Appointment $appointment): bool
     {
         return $user->role === UserRole::Patient && $user->id === $appointment->patient_id;

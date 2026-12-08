@@ -35,7 +35,7 @@ class StaffPatientResource extends JsonResource
                 fn (): ?string => $attributes['last_appointment_at'] === null
                     ? null
                     : CarbonImmutable::parse($attributes['last_appointment_at'], 'UTC')
-                        ->timezone(config('nadara.clinic_timezone'))
+                        ->timezone(config('beauty.clinic_timezone'))
                         ->toIso8601String(),
             ),
         ];

@@ -28,11 +28,7 @@ function login(Portal $portal, User $user, string $password = 'password'): TestR
 }
 
 it('signs a role in through its own portal', function (Portal $portal, string $factoryState): void {
-    $doctor = User::factory()->doctor()->create();
-
-    $user = $factoryState === 'secretary'
-        ? User::factory()->secretary($doctor)->create()
-        : User::factory()->{$factoryState}()->create();
+    $user = User::factory()->{$factoryState}()->create();
 
     login($portal, $user)
         ->assertOk()
@@ -42,9 +38,18 @@ it('signs a role in through its own portal', function (Portal $portal, string $f
 })->with([
     'patient' => [Portal::Patient, 'patient'],
     'doctor' => [Portal::Clinic, 'doctor'],
-    'secretary' => [Portal::Clinic, 'secretary'],
     'admin' => [Portal::Admin, 'admin'],
 ]);
+
+it('turns a secretary away now that the role is switched off', function (): void {
+    $secretary = User::factory()->secretary(User::factory()->doctor()->create())->create();
+
+    $response = login(Portal::Clinic, $secretary);
+
+    $response->assertStatus(422);
+    expect($response->json('errors.email.0'))->toBe(__('auth.failed'))
+        ->and($secretary->tokens()->count())->toBe(0);
+});
 
 it('turns a correct password away at the wrong portal', function (Portal $portal, string $factoryState): void {
     $user = User::factory()->{$factoryState}()->create();
@@ -165,14 +170,14 @@ it('sends no reset link when the address belongs to another portal', function ()
 
 it('points a reset link at the front end of the account owner portal', function (): void {
     Notification::fake();
-    config(['nadara.portals.clinic.frontend_url' => 'https://clinic.nadara.test']);
+    config(['beauty.portals.clinic.frontend_url' => 'https://clinic.beauty.test']);
     $doctor = User::factory()->doctor()->create();
 
     $this->postJson(route('api.v1.clinic.auth.password.forgot'), ['email' => $doctor->email])->assertOk();
 
     Notification::assertSentTo($doctor, ResetPassword::class, function (ResetPassword $notification) use ($doctor) {
         expect($notification->toMail($doctor)->actionUrl)
-            ->toStartWith('https://clinic.nadara.test/reset-password?');
+            ->toStartWith('https://clinic.beauty.test/reset-password?');
 
         return true;
     });

@@ -87,7 +87,7 @@ class AdminServiceController extends Controller
         $service->update(['image_path' => $this->storeImage($request->file('image'))]);
 
         if ($previousPath !== null) {
-            Storage::disk(config('nadara.uploads.disk'))->delete($previousPath);
+            Storage::disk(config('beauty.uploads.disk'))->delete($previousPath);
         }
 
         return response()->json([
@@ -144,8 +144,8 @@ class AdminServiceController extends Controller
     private function storeImage(UploadedFile $image): string
     {
         return $image->store(
-            config('nadara.uploads.service_image_directory'),
-            config('nadara.uploads.disk')
+            config('beauty.uploads.service_image_directory'),
+            config('beauty.uploads.disk')
         );
     }
 }

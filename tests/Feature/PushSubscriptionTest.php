@@ -98,7 +98,7 @@ it('accepts the push services of every supported browser', function (string $end
 ]);
 
 it('keeps only the most recent devices of one account', function (): void {
-    config(['nadara.push.max_devices_per_user' => 2]);
+    config(['beauty.push.max_devices_per_user' => 2]);
     $this->actingAsPortal($this->patient);
 
     foreach (['one', 'two', 'three'] as $index => $device) {

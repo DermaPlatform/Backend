@@ -71,28 +71,20 @@ it('records account creation without the password', function (): void {
     $this->actingAsPortal($this->admin)
         ->postJson(route('api.v1.admin.doctors.store'), [
             'name' => 'د. سامي',
-            'email' => 'sami@nadara.test',
+            'email' => 'sami@beauty.test',
             'phone' => '+970599000111',
             'password' => 'Str0ng-Passw0rd!',
         ])
         ->assertCreated();
 
-    $doctor = User::where('email', 'sami@nadara.test')->sole();
-
-    $this->postJson(route('api.v1.admin.doctors.secretaries.store', $doctor), [
-        'name' => 'رنا',
-        'email' => 'rana@nadara.test',
-        'phone' => '+970599000222',
-        'password' => 'Str0ng-Passw0rd!',
-    ])->assertCreated();
+    $doctor = User::where('email', 'sami@beauty.test')->sole();
 
     $logs = AuditLog::query()->orderBy('id')->get();
 
-    expect($logs)->toHaveCount(2)
+    expect($logs)->toHaveCount(1)
         ->and($logs[0]->action)->toBe(AuditAction::AccountCreated)
         ->and($logs[0]->auditable_id)->toBe($doctor->id)
-        ->and($logs[0]->changes)->toBe(['role' => 'doctor', 'email' => 'sami@nadara.test'])
-        ->and($logs[1]->changes['doctor_id'])->toBe($doctor->id)
+        ->and($logs[0]->changes)->toBe(['role' => 'doctor', 'email' => 'sami@beauty.test'])
         ->and(json_encode($logs->pluck('changes')))->not->toContain('Str0ng');
 });
 

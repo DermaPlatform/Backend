@@ -82,7 +82,7 @@ it('paginates the service listing and caps the page size', function (): void {
 
     $this->getJson(route('api.v1.services.index', ['per_page' => 9999]))
         ->assertOk()
-        ->assertJsonPath('meta.per_page', config('nadara.max_per_page'));
+        ->assertJsonPath('meta.per_page', config('beauty.max_per_page'));
 });
 
 it('shows a single active service with its category', function (): void {

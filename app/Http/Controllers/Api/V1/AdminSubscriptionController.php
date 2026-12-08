@@ -73,6 +73,7 @@ class AdminSubscriptionController extends Controller
             $profile->update([
                 'subscription_status' => $request->status(),
                 'subscription_ends_at' => $request->endsAt(),
+                'renewal_reminded_at' => null,
             ]);
 
             AuditLog::record($request->user(), AuditAction::SubscriptionExtended, $doctor, [

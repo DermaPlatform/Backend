@@ -77,7 +77,7 @@ it('lists the clinic\'s payments, consultations included, newest first', functio
     $appointmentPayment = Payment::factory()->create([
         'appointment_id' => $this->myAppointment->id,
         'status' => PaymentStatus::Submitted,
-        'receipt_number' => 'NDR-2026-000001',
+        'receipt_number' => 'BTY-2026-000001',
         'created_at' => now()->subDay(),
     ]);
 
@@ -111,7 +111,7 @@ it('lists the clinic\'s payments, consultations included, newest first', functio
     $this->getJson(route('api.v1.staff.payments.index', ['q' => 'Amal']))
         ->assertJsonPath('data.*.id', [$appointmentPayment->id]);
 
-    $this->getJson(route('api.v1.staff.payments.index', ['from' => now(config('nadara.clinic_timezone'))->toDateString()]))
+    $this->getJson(route('api.v1.staff.payments.index', ['from' => now(config('beauty.clinic_timezone'))->toDateString()]))
         ->assertJsonPath('data.*.id', [$consultationPayment->id]);
 
     $this->getJson(route('api.v1.staff.payments.index', ['status' => 'nonsense']))

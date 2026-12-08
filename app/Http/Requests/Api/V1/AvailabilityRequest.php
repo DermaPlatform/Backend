@@ -26,7 +26,7 @@ class AvailabilityRequest extends FormRequest
                 'required',
                 'date_format:Y-m-d',
                 'after_or_equal:today',
-                'before_or_equal:'.now()->addDays((int) config('nadara.max_booking_days_ahead'))->toDateString(),
+                'before_or_equal:'.now()->addDays((int) config('beauty.max_booking_days_ahead'))->toDateString(),
             ],
         ];
     }

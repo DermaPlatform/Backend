@@ -20,9 +20,9 @@ use Illuminate\Testing\TestResponse;
  * screens never send, but the API used to accept.
  */
 beforeEach(function (): void {
-    Storage::fake(config('nadara.uploads.private_disk'));
+    Storage::fake(config('beauty.uploads.private_disk'));
 
-    $this->timezone = config('nadara.clinic_timezone');
+    $this->timezone = config('beauty.clinic_timezone');
     $this->travelTo(CarbonImmutable::parse('2026-09-14 08:00', $this->timezone));
 
     $this->patient = User::factory()->patient()->create();
@@ -95,17 +95,6 @@ describe('working hours', function (): void {
 
         bookAt($this->day->setTime(9, 45))->assertUnprocessable();
         bookAt($this->day->setTime(11, 0))->assertCreated();
-    });
-
-    it('still lets the clinic book a caller outside the published hours', function (): void {
-        $this->actingAsPortal($this->secretary)
-            ->postJson(route('api.v1.staff.appointments.store'), [
-                'patient_phone' => '+970599111222',
-                'patient_name' => 'Caller',
-                'service_id' => $this->service->id,
-                'start_at' => $this->day->setTime(15, 0)->toIso8601String(),
-            ])
-            ->assertCreated();
     });
 });
 
@@ -227,7 +216,7 @@ describe('consultations', function (): void {
     });
 
     it('lets the secretary open a consultation receipt to review it, without the consultation', function (): void {
-        Storage::disk(config('nadara.uploads.private_disk'))->put('receipts/slip.jpg', 'image');
+        Storage::disk(config('beauty.uploads.private_disk'))->put('receipts/slip.jpg', 'image');
         $payment = Payment::factory()->create([
             'appointment_id' => null,
             'consultation_id' => $this->consultation->id,
@@ -272,7 +261,7 @@ describe('consultations', function (): void {
 
 describe('unpaid holds', function (): void {
     it('caps how many unpaid holds one patient keeps at once', function (): void {
-        config(['nadara.max_open_holds_per_patient' => 2]);
+        config(['beauty.max_open_holds_per_patient' => 2]);
 
         bookAt($this->day->setTime(9, 0))->assertCreated();
         bookAt($this->day->setTime(10, 0))->assertCreated();
@@ -285,7 +274,7 @@ describe('unpaid holds', function (): void {
     });
 
     it('frees the allowance once a hold is paid for or has lapsed', function (): void {
-        config(['nadara.max_open_holds_per_patient' => 1]);
+        config(['beauty.max_open_holds_per_patient' => 1]);
 
         Appointment::factory()->holdExpired()->create(['patient_id' => $this->patient->id]);
         Appointment::factory()->awaitingReview()->create(['patient_id' => $this->patient->id]);

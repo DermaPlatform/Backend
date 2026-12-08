@@ -35,8 +35,8 @@ class StoreServiceRequest extends FormRequest
                 'sometimes',
                 'nullable',
                 'image',
-                'mimes:'.implode(',', config('nadara.uploads.image_mimes')),
-                'max:'.config('nadara.uploads.image_max_kb'),
+                'mimes:'.implode(',', config('beauty.uploads.image_mimes')),
+                'max:'.config('beauty.uploads.image_max_kb'),
             ],
             'is_active' => ['sometimes', 'boolean'],
         ];

@@ -41,7 +41,7 @@ class Attachment extends Model
      */
     public function deleteFile(): void
     {
-        Storage::disk(config('nadara.uploads.private_disk'))->delete($this->path);
+        Storage::disk(config('beauty.uploads.private_disk'))->delete($this->path);
     }
 
     /**

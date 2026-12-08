@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
  * Filtering the appointment list by status, period, date range and doctor.
  */
 beforeEach(function (): void {
-    $this->timezone = config('nadara.clinic_timezone');
+    $this->timezone = config('beauty.clinic_timezone');
 
     // A Wednesday, so the Saturday to Friday week has days on both sides.
     $this->travelTo(CarbonImmutable::parse('2026-09-16 08:00', $this->timezone));

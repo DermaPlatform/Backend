@@ -56,7 +56,7 @@ class ListAppointmentsRequest extends FormRequest
      */
     public function startWindow(): array
     {
-        $timezone = config('nadara.clinic_timezone');
+        $timezone = config('beauty.clinic_timezone');
         $today = CarbonImmutable::now($timezone)->startOfDay();
 
         [$start, $end] = match ($this->string('period')->value()) {

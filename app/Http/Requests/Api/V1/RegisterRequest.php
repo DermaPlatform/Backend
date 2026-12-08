@@ -27,7 +27,7 @@ class RegisterRequest extends FormRequest
                 'required',
                 'date_format:Y-m-d',
                 'before:today',
-                'after:'.now()->subYears(config('nadara.patients.max_age'))->toDateString(),
+                'after:'.now()->subYears(config('beauty.patients.max_age'))->toDateString(),
             ],
             'gender' => ['required', Rule::enum(Gender::class)],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],

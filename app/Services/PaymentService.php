@@ -55,6 +55,8 @@ class PaymentService
                 'hold_expires_at' => null,
             ]);
 
+            $this->notifyDoctor($appointment->doctor, $payment);
+
             return $payment;
         });
     }
@@ -70,17 +72,23 @@ class PaymentService
         ?string $method,
         ?string $reference,
     ): Payment {
-        return DB::transaction(fn (): Payment => $this->receiptPayment(
-            $consultation->payment()->lockForUpdate()->first(),
-            [
-                'patient_id' => $consultation->patient_id,
-                'consultation_id' => $consultation->id,
-                'amount' => $consultation->price,
-            ],
-            $receipt,
-            $method,
-            $reference,
-        ));
+        return DB::transaction(function () use ($consultation, $receipt, $method, $reference): Payment {
+            $payment = $this->receiptPayment(
+                $consultation->payment()->lockForUpdate()->first(),
+                [
+                    'patient_id' => $consultation->patient_id,
+                    'consultation_id' => $consultation->id,
+                    'amount' => $consultation->price,
+                ],
+                $receipt,
+                $method,
+                $reference,
+            );
+
+            $this->notifyDoctor($consultation->doctor, $payment);
+
+            return $payment;
+        });
     }
 
     /**
@@ -167,7 +175,7 @@ class PaymentService
              */
             $payment->appointment?->update([
                 'status' => AppointmentStatus::PendingPayment,
-                'hold_expires_at' => now()->addMinutes((int) config('nadara.booking_hold_minutes')),
+                'hold_expires_at' => now()->addMinutes((int) config('beauty.booking_hold_minutes')),
                 'rejection_reason' => $reason,
             ]);
 
@@ -184,6 +192,19 @@ class PaymentService
 
             return $payment->refresh();
         });
+    }
+
+    /**
+     * Tell the doctor a receipt is waiting. With no secretary at the desk,
+     * the doctor is the one who reviews it, and the patient's slot or
+     * question waits on that review.
+     */
+    private function notifyDoctor(?User $doctor, Payment $payment): void
+    {
+        $doctor?->notify(new ClinicUpdate(NotificationKind::PaymentSubmitted, [
+            'payment_id' => $payment->id,
+            ...$this->subjectOf($payment),
+        ]));
     }
 
     /**
@@ -226,7 +247,7 @@ class PaymentService
         ])->save();
 
         if ($previousPath !== null) {
-            Storage::disk(config('nadara.uploads.private_disk'))->delete($previousPath);
+            Storage::disk(config('beauty.uploads.private_disk'))->delete($previousPath);
         }
 
         return $payment;
@@ -242,13 +263,13 @@ class PaymentService
     private function storeReceipt(UploadedFile $receipt): string
     {
         return $receipt->store(
-            config('nadara.uploads.receipt_directory'),
-            config('nadara.uploads.private_disk'),
+            config('beauty.uploads.receipt_directory'),
+            config('beauty.uploads.private_disk'),
         );
     }
 
     /**
-     * The next receipt number for this year, as NDR-2026-000001.
+     * The next receipt number for this year, as BTY-2026-000001.
      *
      * Called only from inside the transaction that writes the payment. The
      * lock on the year's highest row is what stops two simultaneous uploads
@@ -257,7 +278,7 @@ class PaymentService
     private function nextReceiptNumber(): string
     {
         $year = now()->year;
-        $prefix = config('nadara.receipt_number_prefix').'-'.$year.'-';
+        $prefix = config('beauty.receipt_number_prefix').'-'.$year.'-';
 
         $latest = Payment::query()
             ->where('receipt_number', 'like', $prefix.'%')

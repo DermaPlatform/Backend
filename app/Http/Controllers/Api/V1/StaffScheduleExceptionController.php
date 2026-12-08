@@ -28,7 +28,7 @@ class StaffScheduleExceptionController extends StaffController
         return ScheduleExceptionResource::collection(
             ScheduleException::query()
                 ->where('doctor_id', $doctor->id)
-                ->whereDate('date', '>=', CarbonImmutable::now(config('nadara.clinic_timezone'))->toDateString())
+                ->whereDate('date', '>=', CarbonImmutable::now(config('beauty.clinic_timezone'))->toDateString())
                 ->orderBy('date')
                 ->orderBy('starts_at')
                 ->get()

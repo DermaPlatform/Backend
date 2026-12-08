@@ -34,7 +34,7 @@ class StaffPaymentController extends StaffController
             'q' => ['sometimes', 'string', 'max:100'],
         ]);
 
-        $timezone = config('nadara.clinic_timezone');
+        $timezone = config('beauty.clinic_timezone');
 
         $payments = Payment::query()
             ->with(['patient', 'appointment.service', 'appointment.doctor'])

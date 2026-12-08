@@ -27,7 +27,7 @@ class ExtendSubscriptionRequest extends FormRequest
             'ends_at' => [
                 'required',
                 'date_format:Y-m-d',
-                'after_or_equal:'.CarbonImmutable::now(config('nadara.clinic_timezone'))->toDateString(),
+                'after_or_equal:'.CarbonImmutable::now(config('beauty.clinic_timezone'))->toDateString(),
             ],
             'status' => ['sometimes', Rule::in([SubscriptionStatus::Trial->value, SubscriptionStatus::Active->value])],
         ];
@@ -39,7 +39,7 @@ class ExtendSubscriptionRequest extends FormRequest
      */
     public function endsAt(): CarbonImmutable
     {
-        return CarbonImmutable::parse($this->validated('ends_at'), config('nadara.clinic_timezone'))
+        return CarbonImmutable::parse($this->validated('ends_at'), config('beauty.clinic_timezone'))
             ->endOfDay()
             ->utc();
     }

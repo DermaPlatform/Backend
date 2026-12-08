@@ -1,4 +1,4 @@
-# تقرير فحص الجودة (QA) — نضارة
+# تقرير فحص الجودة (QA) — بيوتي
 
 **التاريخ:** 2026-10-04 · **النطاق:** `Nadara-Project/Backend` و `Nadara-Project/Frontend` · **الفرع:** `claude/stoic-pasteur-tjz25k`
 

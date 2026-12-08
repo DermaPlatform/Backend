@@ -41,9 +41,9 @@ use Illuminate\Support\Facades\Storage;
  */
 class DemoSeeder extends Seeder
 {
-    private const DOCTOR_EMAIL = 'layla@nadara.test';
+    private const DOCTOR_EMAIL = 'layla@beauty.test';
 
-    private const PASSWORD = 'nadara2026';
+    private const PASSWORD = 'beauty2026';
 
     public function run(): void
     {
@@ -58,7 +58,7 @@ class DemoSeeder extends Seeder
 
         $this->command?->info('بيانات العرض جاهزة.');
         $this->command?->info('الطبيبة: '.self::DOCTOR_EMAIL.' · كلمة السر: '.self::PASSWORD);
-        $this->command?->info('السكرتيرة: sana@nadara.test · نفس كلمة السر');
+        $this->command?->info('السكرتيرة: sana@beauty.test · نفس كلمة السر');
     }
 
     /**
@@ -83,7 +83,7 @@ class DemoSeeder extends Seeder
         $doctor->doctorProfile()->updateOrCreate(
             ['user_id' => $doctor->id],
             [
-                'specialty' => 'أمراض جلدية وتجميل',
+                'specialty' => 'الجلدية والتجميل',
                 'accepts_appointments' => true,
                 'accepts_online_consultations' => true,
                 'subscription_status' => SubscriptionStatus::Active,
@@ -92,7 +92,7 @@ class DemoSeeder extends Seeder
         );
 
         User::firstOrCreate(
-            ['email' => 'sana@nadara.test'],
+            ['email' => 'sana@beauty.test'],
             [
                 'name' => 'سناء أبو ندى',
                 'phone' => '0599100201',
@@ -116,15 +116,16 @@ class DemoSeeder extends Seeder
      */
     private function services(User $doctor): array
     {
-        $general = ServiceCategory::firstOrCreate(['name' => 'الجلدية العامة']);
-        $cosmetic = ServiceCategory::firstOrCreate(['name' => 'التجميل والليزر']);
+        $consultations = ServiceCategory::firstOrCreate(['name' => CatalogSeeder::CONSULTATIONS]);
+        $skincare = ServiceCategory::firstOrCreate(['name' => CatalogSeeder::SKINCARE]);
+        $laser = ServiceCategory::firstOrCreate(['name' => CatalogSeeder::LASER]);
 
         $definitions = [
-            'exam' => ['فحص جلدي شامل', $general, 60, 30, 'تقييم كامل لحالة الجلد والشعر والأظافر مع خطة عناية.'],
-            'acne' => ['علاج حب الشباب', $general, 75, 45, 'بروتوكول متدرّج لحب الشباب وآثاره مع متابعة دورية.'],
-            'peel' => ['تقشير كيميائي طبي', $cosmetic, 150, 45, 'علاج التصبغات وآثار الحبوب بأحماض طبية آمنة.'],
-            'laser' => ['جلسة ليزر - منطقة صغيرة', $cosmetic, 120, 30, 'جلسة ليزر لإزالة الشعر لمنطقة صغيرة.'],
-            'online' => ['استشارة جلدية عن بُعد', $general, 50, 20, 'وصف الحالة مع صور، ورد مكتوب من الطبيبة خلال 24 ساعة.'],
+            'exam' => ['فحص جلدي شامل', $consultations, 60, 30, 'تقييم كامل لحالة الجلد والشعر والأظافر مع خطة عناية.'],
+            'acne' => ['علاج حب الشباب وآثاره', $consultations, 75, 45, 'بروتوكول متدرّج لحب الشباب وآثاره مع متابعة دورية.'],
+            'peel' => ['تقشير كيميائي', $skincare, 150, 45, 'علاج التصبغات وآثار الحبوب بأحماض طبية آمنة.'],
+            'laser' => ['إزالة الشعر بالليزر - منطقة صغيرة', $laser, 120, 30, 'جلسة ليزر لمنطقة صغيرة مثل الوجه أو الإبطين.'],
+            'online' => ['استشارة تجميلية عن بُعد', $consultations, 50, 20, 'صف حالتك مع صور، وتصلك إجابة مكتوبة من الطبيبة خلال 24 ساعة.'],
         ];
 
         $services = [];
@@ -169,12 +170,12 @@ class DemoSeeder extends Seeder
     private function patients(): array
     {
         $people = [
-            ['سارة أحمد المصري', 'sara.demo@nadara.test', '0599200301', '1996-03-12', Gender::Female],
-            ['نور الدين شاهين', 'nour.demo@nadara.test', '0599200302', '1990-11-05', Gender::Male],
-            ['رهف زكارنة', 'rahaf.demo@nadara.test', '0599200303', '2001-07-21', Gender::Female],
-            ['محمد أبو سيف', 'mohammad.demo@nadara.test', '0599200304', '1984-01-30', Gender::Male],
-            ['لمى الحلبي', 'lama.demo@nadara.test', '0599200305', '1999-05-17', Gender::Female],
-            ['يوسف قديح', 'yousef.demo@nadara.test', '0599200306', '1993-08-09', Gender::Male],
+            ['سارة أحمد المصري', 'sara.demo@beauty.test', '0599200301', '1996-03-12', Gender::Female],
+            ['نور الدين شاهين', 'nour.demo@beauty.test', '0599200302', '1990-11-05', Gender::Male],
+            ['رهف زكارنة', 'rahaf.demo@beauty.test', '0599200303', '2001-07-21', Gender::Female],
+            ['محمد أبو سيف', 'mohammad.demo@beauty.test', '0599200304', '1984-01-30', Gender::Male],
+            ['لمى الحلبي', 'lama.demo@beauty.test', '0599200305', '1999-05-17', Gender::Female],
+            ['يوسف قديح', 'yousef.demo@beauty.test', '0599200306', '1993-08-09', Gender::Male],
         ];
 
         return array_map(fn (array $person): User => User::firstOrCreate(
@@ -202,7 +203,7 @@ class DemoSeeder extends Seeder
      */
     private function appointments(User $doctor, array $services, array $patients): void
     {
-        $today = CarbonImmutable::now(config('nadara.clinic_timezone'))->startOfDay();
+        $today = CarbonImmutable::now(config('beauty.clinic_timezone'))->startOfDay();
 
         $plan = [
             // [يوم الإزاحة, الساعة, الدقيقة, المريض, الخدمة, الحالة, حالة الدفع]
@@ -347,7 +348,7 @@ class DemoSeeder extends Seeder
         if (! ScheduleException::where('doctor_id', $doctor->id)->exists()) {
             ScheduleException::create([
                 'doctor_id' => $doctor->id,
-                'date' => CarbonImmutable::now(config('nadara.clinic_timezone'))->addDays(9)->toDateString(),
+                'date' => CarbonImmutable::now(config('beauty.clinic_timezone'))->addDays(9)->toDateString(),
                 'starts_at' => null,
                 'ends_at' => null,
                 'reason' => 'مؤتمر طب الجلدية',
@@ -395,7 +396,7 @@ class DemoSeeder extends Seeder
         }
 
         $path = 'receipts/demo-'.uniqid().'.pdf';
-        Storage::disk(config('nadara.uploads.private_disk'))->put($path, $this->receiptPdf($amount));
+        Storage::disk(config('beauty.uploads.private_disk'))->put($path, $this->receiptPdf($amount));
 
         Payment::create([
             ...$owner,
@@ -425,7 +426,7 @@ class DemoSeeder extends Seeder
             $path = 'consultations/demo-'.uniqid().'.jpg';
             $binary = $this->photo($hex, $label);
 
-            Storage::disk(config('nadara.uploads.private_disk'))->put($path, $binary);
+            Storage::disk(config('beauty.uploads.private_disk'))->put($path, $binary);
 
             $consultation->attachments()->create([
                 'path' => $path,
@@ -459,7 +460,7 @@ class DemoSeeder extends Seeder
      */
     private function receiptPdf(string $amount): string
     {
-        $text = 'NADARA - PAYMENT RECEIPT (DEMO) - AMOUNT: '.$amount.' ILS';
+        $text = 'BEAUTY - PAYMENT RECEIPT (DEMO) - AMOUNT: '.$amount.' ILS';
         $stream = 'BT /F1 16 Tf 40 700 Td ('.$text.') Tj ET';
 
         $objects = [
@@ -489,11 +490,11 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * Keeps the NDR-{year}-{sequence} format the application generates.
+     * Keeps the BTY-{year}-{sequence} format the application generates.
      */
     private function nextReceiptNumber(): string
     {
-        $prefix = config('nadara.receipt_number_prefix').'-'.now()->year.'-';
+        $prefix = config('beauty.receipt_number_prefix').'-'.now()->year.'-';
         $latest = Payment::where('receipt_number', 'like', $prefix.'%')->orderByDesc('receipt_number')->value('receipt_number');
         $sequence = $latest === null ? 0 : (int) substr($latest, strlen($prefix));
 

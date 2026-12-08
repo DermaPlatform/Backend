@@ -7,6 +7,7 @@ use App\Models\Appointment;
 use App\Models\Attachment;
 use App\Models\Consultation;
 use App\Models\Payment;
+use App\Models\SubscriptionRenewal;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -75,9 +76,19 @@ class PrivateFileController extends Controller
         return $this->stream($attachment->path);
     }
 
+    /**
+     * The receipt a doctor sent to renew their subscription.
+     */
+    public function renewalReceipt(SubscriptionRenewal $renewal): StreamedResponse
+    {
+        Gate::authorize('view', $renewal);
+
+        return $this->stream($renewal->receipt_path);
+    }
+
     private function stream(string $path): StreamedResponse
     {
-        $disk = Storage::disk(config('nadara.uploads.private_disk'));
+        $disk = Storage::disk(config('beauty.uploads.private_disk'));
 
         abort_unless($disk->exists($path), 404);
 

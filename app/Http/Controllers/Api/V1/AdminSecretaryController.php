@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\AuditAction;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Api\V1\StoreSecretaryRequest;
 use App\Http\Requests\Api\V1\UpdateSecretaryRequest;
 use App\Http\Resources\Api\V1\StaffAccountResource;
 use App\Models\AuditLog;
@@ -18,10 +17,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * Secretary accounts as the platform admin manages them (US-025).
  *
- * A secretary is always created under a doctor and never moves: the doctor is
- * taken from the URL rather than the body, so there is no request that can
- * produce a secretary with a null doctor_id, which would scope every clinic
- * query to IS NULL.
+ * The secretary role is switched off: no new account can be created and no
+ * portal admits one. What is left lets the admin see and deactivate the
+ * accounts made before that.
  */
 class AdminSecretaryController extends Controller
 {
@@ -30,34 +28,6 @@ class AdminSecretaryController extends Controller
         $this->ensureIsDoctor($doctor);
 
         return StaffAccountResource::collection($doctor->secretaries()->orderBy('name')->get());
-    }
-
-    public function store(StoreSecretaryRequest $request, User $doctor): JsonResponse
-    {
-        $this->ensureIsDoctor($doctor);
-
-        $secretary = DB::transaction(function () use ($request, $doctor): User {
-            $secretary = User::create([
-                ...$request->validated(),
-                'role' => UserRole::Secretary,
-                'doctor_id' => $doctor->id,
-            ]);
-
-            $secretary->forceFill(['email_verified_at' => now()])->save();
-
-            AuditLog::record($request->user(), AuditAction::AccountCreated, $secretary, [
-                'role' => UserRole::Secretary->value,
-                'email' => $secretary->email,
-                'doctor_id' => $doctor->id,
-            ]);
-
-            return $secretary;
-        });
-
-        return response()->json([
-            'message' => 'Secretary created successfully.',
-            'data' => new StaffAccountResource($secretary),
-        ], 201);
     }
 
     public function update(UpdateSecretaryRequest $request, User $secretary): JsonResponse

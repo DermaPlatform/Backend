@@ -133,7 +133,7 @@ class LoginRequest extends FormRequest
     {
         static $hash = null;
 
-        return $hash ??= Hash::make('nadara-timing-equaliser');
+        return $hash ??= Hash::make('beauty-timing-equaliser');
     }
 
     /**

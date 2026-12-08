@@ -24,8 +24,8 @@ class AppointmentResource extends JsonResource
              * string, so a client rendering it verbatim shows clinic hours and
              * one parsing it still gets the right instant.
              */
-            'start_at' => $this->start_at?->timezone(config('nadara.clinic_timezone'))->toIso8601String(),
-            'end_at' => $this->end_at?->timezone(config('nadara.clinic_timezone'))->toIso8601String(),
+            'start_at' => $this->start_at?->timezone(config('beauty.clinic_timezone'))->toIso8601String(),
+            'end_at' => $this->end_at?->timezone(config('beauty.clinic_timezone'))->toIso8601String(),
             'price' => $this->price,
             'hold_expires_at' => $this->hold_expires_at?->toIso8601String(),
             'approved_at' => $this->approved_at?->toIso8601String(),
@@ -33,6 +33,7 @@ class AppointmentResource extends JsonResource
             'cancellation_reason' => $this->cancellation_reason,
             'rejection_reason' => $this->rejection_reason,
             'refund_required' => $this->refund_required,
+            'reschedule_count' => $this->reschedule_count ?? 0,
             'patient' => new UserResource($this->whenLoaded('patient')),
             'doctor' => new UserResource($this->whenLoaded('doctor')),
             'service' => new ServiceResource($this->whenLoaded('service')),

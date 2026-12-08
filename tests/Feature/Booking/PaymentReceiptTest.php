@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
  * B5 — US-013, uploading and reviewing a payment receipt.
  */
 beforeEach(function (): void {
-    Storage::fake(config('nadara.uploads.private_disk'));
+    Storage::fake(config('beauty.uploads.private_disk'));
 
     $this->patient = User::factory()->patient()->create();
     $this->doctor = User::factory()->doctor()->create();
@@ -47,6 +47,21 @@ it('accepts a receipt and moves the appointment into review', function (): void 
         ->and($this->appointment->refresh()->hold_expires_at)->toBeNull();
 });
 
+it('tells the doctor a receipt is waiting for review', function (): void {
+    $this->actingAsPortal($this->patient)
+        ->postJson(route('api.v1.appointments.receipt.store', $this->appointment), [
+            'receipt' => receiptFile(),
+        ])
+        ->assertCreated();
+
+    $notice = $this->doctor->notifications()->sole();
+
+    expect($notice->data['kind'])->toBe('payment.submitted')
+        ->and($notice->data['appointment_id'])->toBe($this->appointment->id)
+        ->and($notice->data['payment_id'])->toBe(Payment::firstOrFail()->id)
+        ->and($this->patient->notifications()->count())->toBe(0);
+});
+
 it('stores the receipt on the private disk, never the public one', function (): void {
     $this->actingAsPortal($this->patient)
         ->postJson(route('api.v1.appointments.receipt.store', $this->appointment), [
@@ -56,8 +71,8 @@ it('stores the receipt on the private disk, never the public one', function (): 
 
     $path = Payment::firstOrFail()->receipt_path;
 
-    Storage::disk(config('nadara.uploads.private_disk'))->assertExists($path);
-    expect($path)->toStartWith(config('nadara.uploads.receipt_directory').'/');
+    Storage::disk(config('beauty.uploads.private_disk'))->assertExists($path);
+    expect($path)->toStartWith(config('beauty.uploads.receipt_directory').'/');
 });
 
 it('never exposes the stored receipt path in the response', function (): void {
@@ -82,8 +97,8 @@ it('issues a sequential receipt number for the year', function (): void {
         ->assertCreated();
 
     expect(Payment::orderBy('id')->pluck('receipt_number')->all())->toBe([
-        'NDR-'.now()->year.'-000001',
-        'NDR-'.now()->year.'-000002',
+        'BTY-'.now()->year.'-000001',
+        'BTY-'.now()->year.'-000002',
     ]);
 });
 
@@ -99,7 +114,7 @@ it('rejects a file type that is not a receipt', function (): void {
 it('rejects a receipt larger than the limit', function (): void {
     $this->actingAsPortal($this->patient)
         ->postJson(route('api.v1.appointments.receipt.store', $this->appointment), [
-            'receipt' => UploadedFile::fake()->create('huge.pdf', config('nadara.uploads.receipt_max_kb') + 1),
+            'receipt' => UploadedFile::fake()->create('huge.pdf', config('beauty.uploads.receipt_max_kb') + 1),
         ])
         ->assertStatus(422)
         ->assertJsonValidationErrors('receipt');

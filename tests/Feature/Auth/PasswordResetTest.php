@@ -17,7 +17,7 @@ it('sends a reset link to a known email', function () {
 
 it('points the reset link at the frontend application', function () {
     Notification::fake();
-    config(['app.frontend_url' => 'https://app.nadara.test', 'nadara.portals.patient.frontend_url' => null]);
+    config(['app.frontend_url' => 'https://app.beauty.test', 'beauty.portals.patient.frontend_url' => null]);
     $user = User::factory()->create();
 
     $this->postJson(route('api.v1.auth.password.forgot'), ['email' => $user->email])->assertOk();
@@ -25,7 +25,7 @@ it('points the reset link at the frontend application', function () {
     Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
         $url = $notification->toMail($user)->actionUrl;
 
-        expect($url)->toStartWith('https://app.nadara.test/reset-password?')
+        expect($url)->toStartWith('https://app.beauty.test/reset-password?')
             ->and($url)->toContain('token='.$notification->token)
             ->and($url)->toContain(urlencode($user->email));
 
