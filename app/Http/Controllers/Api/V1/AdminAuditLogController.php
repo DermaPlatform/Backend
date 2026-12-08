@@ -30,7 +30,7 @@ class AdminAuditLogController extends Controller
             'to' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
 
-        $timezone = config('nadara.clinic_timezone');
+        $timezone = config('beauty.clinic_timezone');
 
         $logs = AuditLog::query()
             ->with('user')

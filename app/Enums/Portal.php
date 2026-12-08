@@ -19,9 +19,9 @@ enum Portal: string
     /**
      * Roles allowed to sign in through this portal.
      *
-     * A doctor and their secretary share the clinic dashboard, so they share
-     * a portal. The role on the returned user still tells the dashboard which
-     * screens to draw.
+     * The secretary role is switched off: the doctor runs the clinic dashboard
+     * alone and automation covers the rest, so no portal admits a secretary.
+     * The role stays in the enum so existing rows still load.
      *
      * @return array<int, UserRole>
      */
@@ -29,7 +29,7 @@ enum Portal: string
     {
         return match ($this) {
             self::Patient => [UserRole::Patient],
-            self::Clinic => [UserRole::Doctor, UserRole::Secretary],
+            self::Clinic => [UserRole::Doctor],
             self::Admin => [UserRole::Admin],
         };
     }
@@ -78,7 +78,7 @@ enum Portal: string
      */
     public function frontendUrl(): string
     {
-        $configured = config('nadara.portals.'.$this->value.'.frontend_url');
+        $configured = config('beauty.portals.'.$this->value.'.frontend_url');
 
         return rtrim((string) ($configured ?: config('app.frontend_url')), '/');
     }

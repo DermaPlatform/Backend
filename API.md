@@ -1,4 +1,4 @@
-# NADARA API (v1)
+# BEAUTY API (v1)
 
 مرجع تكامل الفرونت إند. كل الأمثلة مأخوذة من السلوك الفعلي للـ backend ومغطّاة باختبارات.
 
@@ -479,7 +479,7 @@ interface AuthPayload {
 
 **أ. حد عام لكل IP** — 20 طلب/دقيقة على `register`, `login`, `forgot-password`, `reset-password` مجتمعة، **على البوابات الثلاث كلها**. تجاوزه بيرجّع `429` مع هيدر `Retry-After`.
 
-**ج. حد عام لكل الـ API** — 120 طلب/دقيقة **لكل مستخدم** (أو لكل IP للزائر) على كل المسارات. يتغيّر من `NADARA_RATE_LIMIT_PER_MINUTE`. تجاوزه `429`.
+**ج. حد عام لكل الـ API** — 120 طلب/دقيقة **لكل مستخدم** (أو لكل IP للزائر) على كل المسارات. يتغيّر من `BEAUTY_RATE_LIMIT_PER_MINUTE`. تجاوزه `429`.
 
 **ب. حد خاص بتسجيل الدخول** — 5 محاولات **فاشلة** لكل تركيبة (إيميل + IP + **بوابة**)، ثم قفل 60 ثانية. أي محاولة ناجحة بتصفّر العدّاد.
 
@@ -521,9 +521,9 @@ interface AuthPayload {
 **الإعداد المطلوب بالـ `.env`:**
 
 ```
-PATIENT_FRONTEND_URL=https://app.nadara.com
-CLINIC_FRONTEND_URL=https://app.nadara.com/clinic
-ADMIN_FRONTEND_URL=https://app.nadara.com/admin
+PATIENT_FRONTEND_URL=https://app.beauty.com
+CLINIC_FRONTEND_URL=https://app.beauty.com/clinic
+ADMIN_FRONTEND_URL=https://app.beauty.com/admin
 ```
 
 أي متغيّر منهم لو انترك فاضي بيرجع لـ `FRONTEND_URL` العام — يعني **كل الروابط بتنزل على واجهة المرضى**، والطبيب بيلاقي حاله ببابهم بعد ما يحفظ كلمة السر. اضبط الثلاثة.
@@ -681,7 +681,7 @@ async function bootstrapSession() {
 الأصول المسموحة تُضبط عبر `CORS_ALLOWED_ORIGINS` في `.env` (مفصولة بفواصل):
 
 ```
-CORS_ALLOWED_ORIGINS=http://localhost:5173,https://app.nadara.com
+CORS_ALLOWED_ORIGINS=http://localhost:5173,https://app.beauty.com
 ```
 
 لو الواجهات الثلاث انفصلت لدومينات مستقلة، ضيفهم كلهم هون مفصولين بفواصل.
@@ -861,7 +861,7 @@ POST /payments/{id}/verify           → الموعد يصير approved
 | `method` | اختياري، نص ≤ 50 |
 | `reference` | اختياري، نص ≤ 100 |
 
-النتيجة: الدفعة `submitted`، الموعد `awaiting_review`، و`hold_expires_at` يُمسَح (الفترة لم تعد مؤقتة). يُولَّد `receipt_number` بصيغة `NDR-2026-000001`.
+النتيجة: الدفعة `submitted`، الموعد `awaiting_review`، و`hold_expires_at` يُمسَح (الفترة لم تعد مؤقتة). يُولَّد `receipt_number` بصيغة `BTY-2026-000001`.
 
 `422` على `status` إذا انتهت مهلة الحجز قبل وصول الإيصال: الموعد يصير `expired` فوراً، وعلى المريض الحجز من جديد.
 
@@ -953,7 +953,7 @@ POST /payments/{id}/verify           → الموعد يصير approved
 {
   "id": 12,
   "name": "د. سامي الخطيب",
-  "email": "sami@nadara.test",
+  "email": "sami@beauty.test",
   "phone": "+970599000111",
   "image_url": null,
   "role": "doctor",
@@ -1397,7 +1397,7 @@ body التسجيل هو ناتج `PushSubscription.toJSON()` في المتصف�
   "content_encoding": "aes128gcm" }
 ```
 
-- `endpoint` لازم يكون https وعلى خدمة push لمتصفح معروف (`nadara.push.allowed_hosts`)، غير ذلك ← `422`. السيرفر يرسل طلبات لهذا العنوان، فلا يُقبل أي رابط.
+- `endpoint` لازم يكون https وعلى خدمة push لمتصفح معروف (`beauty.push.allowed_hosts`)، غير ذلك ← `422`. السيرفر يرسل طلبات لهذا العنوان، فلا يُقبل أي رابط.
 - جهاز كان مسجّلاً لمستخدم آخر (متصفح مشترك) ينتقل لصاحب التوكن.
 - لكل حساب 10 أجهزة كحد أقصى، والأقدم استخداماً يُحذف.
 - الخروج من كل الأجهزة، إعادة تعيين كلمة السر، وتعطيل الحساب تحذف كل أجهزة المستخدم. الخروج العادي: الفرونت يحذف جهازه بـ `DELETE` قبل `/auth/logout`.

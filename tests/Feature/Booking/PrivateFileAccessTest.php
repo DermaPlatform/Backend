@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
  * unreachable, so these routes are part of the flow rather than an extra.
  */
 beforeEach(function (): void {
-    Storage::fake(config('nadara.uploads.private_disk'));
+    Storage::fake(config('beauty.uploads.private_disk'));
 
     $this->patient = User::factory()->patient()->create();
     $this->doctor = User::factory()->doctor()->create();
@@ -31,7 +31,7 @@ beforeEach(function (): void {
      * that an anonymous caller is refused would then silently pass as an
      * authenticated one.
      */
-    Storage::disk(config('nadara.uploads.private_disk'))
+    Storage::disk(config('beauty.uploads.private_disk'))
         ->put('receipts/receipt.jpg', UploadedFile::fake()->image('receipt.jpg')->getContent());
 
     $this->payment = Payment::factory()->create([
@@ -89,7 +89,7 @@ it('answers 404 when no receipt has been uploaded', function (): void {
 });
 
 it('answers 404 when the row points at a file that is gone', function (): void {
-    Storage::disk(config('nadara.uploads.private_disk'))->delete($this->payment->receipt_path);
+    Storage::disk(config('beauty.uploads.private_disk'))->delete($this->payment->receipt_path);
 
     $this->actingAsPortal($this->patient)
         ->getJson(route('api.v1.appointments.receipt.show', $this->appointment))
@@ -102,7 +102,7 @@ it('lets the doctor open the photographs on their consultation', function (): vo
         'doctor_id' => $this->doctor->id,
     ]);
 
-    Storage::disk(config('nadara.uploads.private_disk'))->put('consultations/rash.jpg', 'x');
+    Storage::disk(config('beauty.uploads.private_disk'))->put('consultations/rash.jpg', 'x');
 
     $attachment = Attachment::factory()->create([
         'attachable_type' => Consultation::class,

@@ -4,21 +4,26 @@ use App\Enums\Portal;
 use App\Http\Controllers\Api\V1\AdminAuditLogController;
 use App\Http\Controllers\Api\V1\AdminAuthController;
 use App\Http\Controllers\Api\V1\AdminCategoryController;
+use App\Http\Controllers\Api\V1\AdminDoctorApplicationController;
 use App\Http\Controllers\Api\V1\AdminDoctorController;
 use App\Http\Controllers\Api\V1\AdminSecretaryController;
 use App\Http\Controllers\Api\V1\AdminServiceController;
 use App\Http\Controllers\Api\V1\AdminSubscriptionController;
+use App\Http\Controllers\Api\V1\AdminSubscriptionRenewalController;
 use App\Http\Controllers\Api\V1\AppointmentController;
 use App\Http\Controllers\Api\V1\AppointmentReceiptController;
+use App\Http\Controllers\Api\V1\AssistantController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AvailabilityController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\ClinicAuthController;
 use App\Http\Controllers\Api\V1\ConsultationController;
+use App\Http\Controllers\Api\V1\DoctorApplicationController;
 use App\Http\Controllers\Api\V1\DoctorController;
 use App\Http\Controllers\Api\V1\DoctorIncomeController;
 use App\Http\Controllers\Api\V1\DoctorOfferingController;
 use App\Http\Controllers\Api\V1\DoctorPreferenceController;
+use App\Http\Controllers\Api\V1\DoctorSubscriptionController;
 use App\Http\Controllers\Api\V1\MedicalNoteController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PatientAuthController;
@@ -31,6 +36,7 @@ use App\Http\Controllers\Api\V1\StaffPatientController;
 use App\Http\Controllers\Api\V1\StaffPaymentController;
 use App\Http\Controllers\Api\V1\StaffScheduleController;
 use App\Http\Controllers\Api\V1\StaffScheduleExceptionController;
+use App\Http\Controllers\Api\V1\WaitlistController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -75,8 +81,8 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:api')->group(function
     });
 
     /*
-     * The clinic dashboard. A doctor and their secretary share it, and the
-     * role on the returned user tells the dashboard which screens to draw.
+     * The clinic dashboard, run by the doctor. The secretary role is switched
+     * off, so this door admits doctors only.
      */
     Route::prefix('clinic/auth')->name('clinic.auth.')->middleware('throttle:auth')->group(function (): void {
         Route::post('/login', [ClinicAuthController::class, 'login'])->name('login');
@@ -127,6 +133,57 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:api')->group(function
 
     /*
     |----------------------------------------------------------------------
+    | Joining as a doctor
+    |----------------------------------------------------------------------
+    |
+    | Public, and held to the sign in rate limit: anyone may apply, and the
+    | admins review before any account exists.
+    |
+    */
+    Route::post('/doctor-applications', [DoctorApplicationController::class, 'store'])
+        ->middleware('throttle:auth')
+        ->name('doctor-applications.store');
+
+    /*
+    |----------------------------------------------------------------------
+    | Assistant
+    |----------------------------------------------------------------------
+    |
+    | The patient's chat assistant. Patients only, and held to its own rate
+    | limit on top of a daily allowance, since every message spends shared
+    | free quota on the AI service.
+    |
+    */
+    Route::middleware(['auth:sanctum', Portal::middlewareAllowing(Portal::Patient), 'role:patient'])
+        ->prefix('assistant')
+        ->name('assistant.')
+        ->group(function (): void {
+            Route::get('/messages', [AssistantController::class, 'index'])->name('messages.index');
+            Route::post('/messages', [AssistantController::class, 'store'])
+                ->middleware('throttle:assistant')
+                ->name('messages.store');
+            Route::post('/reset', [AssistantController::class, 'reset'])->name('reset');
+        });
+
+    /*
+    |----------------------------------------------------------------------
+    | Waitlist
+    |----------------------------------------------------------------------
+    |
+    | A patient asks to hear when a slot opens on a full day.
+    |
+    */
+    Route::middleware(['auth:sanctum', Portal::middlewareAllowing(Portal::Patient), 'role:patient'])
+        ->prefix('waitlist')
+        ->name('waitlist.')
+        ->group(function (): void {
+            Route::get('/', [WaitlistController::class, 'index'])->name('index');
+            Route::post('/', [WaitlistController::class, 'store'])->name('store');
+            Route::delete('/{entry}', [WaitlistController::class, 'destroy'])->name('destroy');
+        });
+
+    /*
+    |----------------------------------------------------------------------
     | Booking, payment and consultations (US-010, US-012, US-013, US-014)
     |----------------------------------------------------------------------
     */
@@ -134,6 +191,8 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:api')->group(function
         Route::get('/appointments', [AppointmentController::class, 'index'])->name('appointments.index');
         Route::post('/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
         Route::get('/appointments/{appointment}', [AppointmentController::class, 'show'])->name('appointments.show');
+        Route::post('/appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule'])
+            ->name('appointments.reschedule');
         Route::post('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])
             ->name('appointments.cancel');
         Route::post('/appointments/{appointment}/payment-receipt', [AppointmentReceiptController::class, 'store'])
@@ -162,6 +221,13 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:api')->group(function
          */
         Route::get('/payments/{payment}/receipt', [PrivateFileController::class, 'paymentReceipt'])
             ->name('payments.receipt.show');
+
+        /*
+         * A renewal receipt is read by the doctor who sent it and by the
+         * admin reviewing it; the policy decides between the two.
+         */
+        Route::get('/subscription-renewals/{renewal}/receipt', [PrivateFileController::class, 'renewalReceipt'])
+            ->name('subscription-renewals.receipt.show');
 
         Route::middleware(Portal::middlewareAllowing(Portal::Clinic, Portal::Admin))->group(function (): void {
             Route::post('/payments/{payment}/verify', [PaymentReviewController::class, 'verify'])
@@ -192,13 +258,14 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:api')->group(function
             Route::get('/patients', [StaffPatientController::class, 'index'])->name('patients.index');
             Route::get('/payments', [StaffPaymentController::class, 'index'])->name('payments.index');
 
-            Route::post('/appointments', [StaffAppointmentController::class, 'store'])->name('appointments.store');
             Route::post('/appointments/{appointment}/cancel', [StaffAppointmentController::class, 'cancel'])
                 ->name('appointments.cancel');
             Route::patch('/appointments/{appointment}/duration', [StaffAppointmentController::class, 'updateDuration'])
                 ->name('appointments.duration');
             Route::post('/appointments/{appointment}/complete', [StaffAppointmentController::class, 'complete'])
                 ->name('appointments.complete');
+            Route::post('/appointments/{appointment}/no-show', [StaffAppointmentController::class, 'noShow'])
+                ->name('appointments.no-show');
 
             Route::apiResource('schedules', StaffScheduleController::class)->except('show');
             Route::apiResource('schedule-exceptions', StaffScheduleExceptionController::class)
@@ -227,6 +294,10 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:api')->group(function
             Route::put('/preferences', [DoctorPreferenceController::class, 'update'])->name('preferences.update');
 
             Route::get('/income', DoctorIncomeController::class)->name('income');
+
+            Route::get('/subscription', [DoctorSubscriptionController::class, 'show'])->name('subscription.show');
+            Route::post('/subscription/renewals', [DoctorSubscriptionController::class, 'storeRenewal'])
+                ->name('subscription.renewals.store');
 
             Route::get('/appointments/{appointment}/medical-note', [MedicalNoteController::class, 'show'])
                 ->name('medical-notes.show');
@@ -300,10 +371,26 @@ Route::prefix('v1')->name('api.v1.')->middleware('throttle:api')->group(function
             Route::post('/doctors/{doctor}/extend-subscription', [AdminSubscriptionController::class, 'extend'])
                 ->name('doctors.extend-subscription');
 
+            Route::get('/subscription-renewals', [AdminSubscriptionRenewalController::class, 'index'])
+                ->name('subscription-renewals.index');
+            Route::post('/subscription-renewals/{renewal}/approve', [AdminSubscriptionRenewalController::class, 'approve'])
+                ->name('subscription-renewals.approve');
+            Route::post('/subscription-renewals/{renewal}/reject', [AdminSubscriptionRenewalController::class, 'reject'])
+                ->name('subscription-renewals.reject');
+
+            Route::get('/doctor-applications', [AdminDoctorApplicationController::class, 'index'])
+                ->name('doctor-applications.index');
+            Route::post('/doctor-applications/{application}/approve', [AdminDoctorApplicationController::class, 'approve'])
+                ->name('doctor-applications.approve');
+            Route::post('/doctor-applications/{application}/reject', [AdminDoctorApplicationController::class, 'reject'])
+                ->name('doctor-applications.reject');
+
+            /*
+             * The secretary role is switched off, so no new account can be
+             * made. Existing ones stay listable and can still be deactivated.
+             */
             Route::get('/doctors/{doctor}/secretaries', [AdminSecretaryController::class, 'index'])
                 ->name('doctors.secretaries.index');
-            Route::post('/doctors/{doctor}/secretaries', [AdminSecretaryController::class, 'store'])
-                ->name('doctors.secretaries.store');
             Route::put('/secretaries/{secretary}', [AdminSecretaryController::class, 'update'])
                 ->name('secretaries.update');
             Route::post('/secretaries/{secretary}/toggle-active', [AdminSecretaryController::class, 'toggleActive'])

@@ -6,11 +6,14 @@ use App\Enums\PaymentStatus;
 use App\Models\Appointment;
 use App\Models\Attachment;
 use App\Models\Consultation;
+use App\Models\DoctorApplication;
 use App\Models\DoctorSchedule;
 use App\Models\Payment;
 use App\Models\ScheduleException;
 use App\Models\Service;
+use App\Models\SubscriptionRenewal;
 use App\Models\User;
+use App\Models\WaitlistEntry;
 use App\Notifications\ClinicUpdate;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
@@ -61,6 +64,17 @@ function accessMatrix(): array
         'doctors.index' => EVERYONE,
         'doctors.show' => EVERYONE,
         'doctors.availability' => EVERYONE,
+        'doctor-applications.store' => EVERYONE,
+
+        // The patient's chat assistant.
+        'assistant.messages.index' => PATIENT,
+        'assistant.messages.store' => PATIENT,
+        'assistant.reset' => PATIENT,
+
+        // The patient's own waitlist.
+        'waitlist.index' => PATIENT,
+        'waitlist.store' => PATIENT,
+        'waitlist.destroy' => PATIENT,
 
         // One's own account.
         'profile.show' => SIGNED_IN,
@@ -80,9 +94,13 @@ function accessMatrix(): array
         'appointments.show' => SIGNED_IN,
         'appointments.store' => PATIENT,
         'appointments.cancel' => PATIENT,
+        'appointments.reschedule' => PATIENT,
         'appointments.receipt.store' => PATIENT,
         'appointments.receipt.show' => SIGNED_IN,
         'payments.receipt.show' => SIGNED_IN,
+
+        // A renewal is between the doctor and the platform.
+        'subscription-renewals.receipt.show' => ['doctor', 'admin'],
 
         // Consultations are clinical: the secretary may list (and gets
         // nothing) but opens, reads and writes none of them.
@@ -100,10 +118,10 @@ function accessMatrix(): array
         // Clinic operations.
         'staff.patients.index' => CLINIC,
         'staff.payments.index' => CLINIC,
-        'staff.appointments.store' => CLINIC,
         'staff.appointments.cancel' => CLINIC,
         'staff.appointments.duration' => CLINIC,
         'staff.appointments.complete' => CLINIC,
+        'staff.appointments.no-show' => CLINIC,
         'staff.schedules.index' => CLINIC,
         'staff.schedules.store' => CLINIC,
         'staff.schedules.update' => CLINIC,
@@ -118,6 +136,8 @@ function accessMatrix(): array
         'doctor.preferences.show' => DOCTOR,
         'doctor.preferences.update' => DOCTOR,
         'doctor.income' => DOCTOR,
+        'doctor.subscription.show' => DOCTOR,
+        'doctor.subscription.renewals.store' => DOCTOR,
         'doctor.medical-notes.show' => DOCTOR,
         'doctor.medical-notes.update' => DOCTOR,
         'doctor.patients.history' => DOCTOR,
@@ -142,11 +162,16 @@ function accessMatrix(): array
         'admin.doctors.update' => ADMIN,
         'admin.doctors.toggle-active' => ADMIN,
         'admin.doctors.secretaries.index' => ADMIN,
-        'admin.doctors.secretaries.store' => ADMIN,
         'admin.doctors.extend-subscription' => ADMIN,
         'admin.secretaries.update' => ADMIN,
         'admin.secretaries.toggle-active' => ADMIN,
         'admin.subscriptions.index' => ADMIN,
+        'admin.subscription-renewals.index' => ADMIN,
+        'admin.subscription-renewals.approve' => ADMIN,
+        'admin.subscription-renewals.reject' => ADMIN,
+        'admin.doctor-applications.index' => ADMIN,
+        'admin.doctor-applications.approve' => ADMIN,
+        'admin.doctor-applications.reject' => ADMIN,
         'admin.audit-logs.index' => ADMIN,
     ];
 }
@@ -165,8 +190,8 @@ function apiRoutes(): array
 }
 
 beforeEach(function (): void {
-    Storage::fake(config('nadara.uploads.private_disk'));
-    Storage::fake(config('nadara.uploads.disk'));
+    Storage::fake(config('beauty.uploads.private_disk'));
+    Storage::fake(config('beauty.uploads.disk'));
 
     $this->doctor = User::factory()->doctor()->create();
     $this->actors = [
@@ -189,7 +214,7 @@ beforeEach(function (): void {
         'service_id' => $service->id,
     ]);
     $receiptPath = 'receipts/slip.jpg';
-    Storage::disk(config('nadara.uploads.private_disk'))->put($receiptPath, 'receipt');
+    Storage::disk(config('beauty.uploads.private_disk'))->put($receiptPath, 'receipt');
     $payment = Payment::factory()->create([
         'appointment_id' => $appointment->id,
         'status' => PaymentStatus::Submitted,
@@ -205,7 +230,10 @@ beforeEach(function (): void {
         'attachable_type' => $consultation->getMorphClass(),
         'attachable_id' => $consultation->id,
     ]);
-    Storage::disk(config('nadara.uploads.private_disk'))->put($attachment->path, 'photo');
+    Storage::disk(config('beauty.uploads.private_disk'))->put($attachment->path, 'photo');
+
+    $renewal = SubscriptionRenewal::factory()->create(['doctor_id' => $this->doctor->id]);
+    Storage::disk(config('beauty.uploads.private_disk'))->put($renewal->receipt_path, 'receipt');
 
     foreach ($this->actors as $actor) {
         $actor->notify(new ClinicUpdate(NotificationKind::AppointmentConfirmed, ['appointment_id' => $appointment->id]));
@@ -223,6 +251,13 @@ beforeEach(function (): void {
         'attachment' => $attachment->id,
         'schedule' => DoctorSchedule::factory()->create(['doctor_id' => $this->doctor->id])->id,
         'exception' => ScheduleException::factory()->create(['doctor_id' => $this->doctor->id])->id,
+        'entry' => WaitlistEntry::factory()->create([
+            'patient_id' => $this->actors['patient']->id,
+            'doctor_id' => $this->doctor->id,
+            'service_id' => $service->id,
+        ])->id,
+        'renewal' => $renewal->id,
+        'application' => DoctorApplication::factory()->create()->id,
     ];
 });
 

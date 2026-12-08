@@ -30,7 +30,7 @@ class StoreAppointmentRequest extends FormRequest
                 'required',
                 'date',
                 'after:now',
-                'before:'.now()->addDays((int) config('nadara.max_booking_days_ahead'))->toDateTimeString(),
+                'before:'.now()->addDays((int) config('beauty.max_booking_days_ahead'))->toDateTimeString(),
             ],
         ];
     }

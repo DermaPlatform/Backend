@@ -55,8 +55,8 @@ class ConsultationService
             foreach ($photos as $photo) {
                 $consultation->attachments()->create([
                     'path' => $photo->store(
-                        config('nadara.uploads.consultation_directory'),
-                        config('nadara.uploads.private_disk'),
+                        config('beauty.uploads.consultation_directory'),
+                        config('beauty.uploads.private_disk'),
                     ),
                     // Detected from the bytes, not the type the browser claimed.
                     'mime' => $photo->getMimeType(),

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\AuditAction;
-use App\Enums\SubscriptionStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreDoctorRequest;
@@ -11,6 +10,7 @@ use App\Http\Requests\Api\V1\UpdateDoctorRequest;
 use App\Http\Resources\Api\V1\StaffAccountResource;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Services\DoctorAccountService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -52,38 +52,13 @@ class AdminDoctorController extends Controller
         return StaffAccountResource::collection($doctors);
     }
 
-    /**
-     * Create the account together with its profile. A doctor without a
-     * profile row is invisible to the catalog and breaks the subscription
-     * check, so the two are written in one transaction.
-     */
-    public function store(StoreDoctorRequest $request): JsonResponse
+    public function store(StoreDoctorRequest $request, DoctorAccountService $accounts): JsonResponse
     {
-        $doctor = DB::transaction(function () use ($request): User {
-            $doctor = User::create([
-                ...$request->safe()->only(['name', 'email', 'phone', 'password']),
-                'role' => UserRole::Doctor,
-            ]);
-
-            /*
-             * The admin typed this address after agreeing terms with the
-             * doctor, which is the verification a patient gets by email.
-             */
-            $doctor->forceFill(['email_verified_at' => now()])->save();
-
-            $doctor->doctorProfile()->create([
-                'specialty' => $request->validated('specialty'),
-                'subscription_status' => SubscriptionStatus::Trial,
-                'subscription_ends_at' => now()->addDays((int) config('nadara.subscriptions.trial_days')),
-            ]);
-
-            AuditLog::record($request->user(), AuditAction::AccountCreated, $doctor, [
-                'role' => UserRole::Doctor->value,
-                'email' => $doctor->email,
-            ]);
-
-            return $doctor;
-        });
+        $doctor = $accounts->create(
+            $request->user(),
+            $request->safe()->only(['name', 'email', 'phone', 'password']),
+            $request->validated('specialty'),
+        );
 
         return response()->json([
             'message' => 'Doctor created successfully.',

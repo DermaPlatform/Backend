@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\Portal;
 
 /**
- * The clinic dashboard, shared by a doctor and their secretary.
+ * The clinic dashboard, run by the doctor.
  */
 class ClinicAuthController extends PortalAuthController
 {

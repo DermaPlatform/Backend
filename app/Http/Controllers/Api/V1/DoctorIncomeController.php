@@ -34,7 +34,7 @@ class DoctorIncomeController extends Controller
             'to' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
 
-        $timezone = config('nadara.clinic_timezone');
+        $timezone = config('beauty.clinic_timezone');
         $today = CarbonImmutable::now($timezone);
 
         $from = $request->filled('from')

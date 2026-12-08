@@ -21,8 +21,8 @@ class StoreConsultationReceiptRequest extends FormRequest
             'receipt' => [
                 'required',
                 'file',
-                'mimes:'.implode(',', config('nadara.uploads.receipt_mimes')),
-                'max:'.config('nadara.uploads.receipt_max_kb'),
+                'mimes:'.implode(',', config('beauty.uploads.receipt_mimes')),
+                'max:'.config('beauty.uploads.receipt_max_kb'),
             ],
             'method' => ['nullable', 'string', 'max:50'],
             'reference' => ['nullable', 'string', 'max:100'],

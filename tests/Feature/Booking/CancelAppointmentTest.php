@@ -13,7 +13,7 @@ use Carbon\CarbonImmutable;
  * B7 and B8 — US-014 cancellation, and the command that retires dead holds.
  */
 beforeEach(function (): void {
-    $this->timezone = config('nadara.clinic_timezone');
+    $this->timezone = config('beauty.clinic_timezone');
     $this->travelTo(CarbonImmutable::parse('2026-09-14 08:00', $this->timezone));
 
     $this->patient = User::factory()->patient()->create();

@@ -4,29 +4,23 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\AppointmentStatus;
 use App\Enums\AuditAction;
-use App\Enums\UserRole;
 use App\Exceptions\BookingNotAllowedException;
 use App\Http\Requests\Api\V1\CancelAppointmentByClinicRequest;
 use App\Http\Requests\Api\V1\ChangeAppointmentDurationRequest;
-use App\Http\Requests\Api\V1\StorePhoneAppointmentRequest;
 use App\Http\Resources\Api\V1\AppointmentResource;
 use App\Models\Appointment;
 use App\Models\AuditLog;
-use App\Models\Service;
-use App\Models\User;
 use App\Services\BookingService;
 use App\Services\CancellationService;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 /**
- * What the clinic does to its own calendar: book for a caller (US-026),
- * cancel with a reason (US-013) and resize an appointment (US-015).
+ * What the clinic does to its own calendar: cancel with a reason (US-013),
+ * resize an appointment (US-015) and close a visit. Booking for a caller
+ * (US-026) is switched off along with the secretary role.
  *
  * Reading the calendar is not here. GET /appointments already scopes itself
  * to the caller's clinic and takes the day, week and status filters.
@@ -37,33 +31,6 @@ class StaffAppointmentController extends StaffController
         private readonly BookingService $booking,
         private readonly CancellationService $cancellation,
     ) {}
-
-    /**
-     * Book for a patient who called. The appointment is confirmed at once
-     * and settled as cash.
-     */
-    public function store(StorePhoneAppointmentRequest $request): JsonResponse
-    {
-        $doctor = $this->doctorFor($request);
-
-        /*
-         * One transaction around both steps, so a slot that turns out to be
-         * taken does not leave behind an account for a patient who never
-         * got an appointment.
-         */
-        $appointment = DB::transaction(fn (): Appointment => $this->booking->bookByPhone(
-            staff: $request->user(),
-            patient: $this->patientFor($request),
-            doctor: $doctor,
-            service: Service::findOrFail($request->integer('service_id')),
-            startAt: CarbonImmutable::parse($request->string('start_at')->value()),
-        ));
-
-        return response()->json([
-            'message' => 'Appointment booked and confirmed.',
-            'data' => new AppointmentResource($appointment->load(['patient', 'doctor', 'service', 'payment'])),
-        ], 201);
-    }
 
     public function cancel(CancelAppointmentByClinicRequest $request, Appointment $appointment): JsonResponse
     {
@@ -130,34 +97,50 @@ class StaffAppointmentController extends StaffController
     }
 
     /**
-     * The caller's account, found by phone or opened now.
+     * Record that the patient never came.
      *
-     * A new account gets a password nobody knows. It exists so the visit has
-     * a patient to hang off, not so the caller can sign in.
+     * Visits close themselves as completed once they are over, so this is
+     * the one thing the clinic still has to say. It is allowed on a visit
+     * already completed automatically, for a few days after it, and takes
+     * the visit back out of the doctor's income.
      *
-     * @throws ValidationException
+     * @throws BookingNotAllowedException
      */
-    private function patientFor(StorePhoneAppointmentRequest $request): User
+    public function noShow(Request $request, Appointment $appointment): JsonResponse
     {
-        $phone = $request->string('patient_phone')->value();
+        Gate::authorize('manage', $appointment);
 
-        $existing = User::where('phone', $phone)->first();
-
-        if ($existing === null) {
-            return User::create([
-                'name' => $request->string('patient_name')->value(),
-                'phone' => $phone,
-                'password' => Str::password(32),
-                'role' => UserRole::Patient,
-            ]);
+        if (! in_array($appointment->status, [AppointmentStatus::Approved, AppointmentStatus::Completed], true)) {
+            throw new BookingNotAllowedException('Only a confirmed or completed appointment can be marked as a no-show.', 'status');
         }
 
-        if ($existing->role !== UserRole::Patient) {
-            throw ValidationException::withMessages([
-                'patient_phone' => 'This phone number belongs to a staff account.',
-            ]);
+        if ($appointment->start_at->isFuture()) {
+            throw new BookingNotAllowedException('This appointment has not started yet.', 'start_at');
         }
 
-        return $existing;
+        $windowDays = (int) config('beauty.automation.no_show_window_days');
+
+        if ($appointment->start_at->addDays($windowDays)->isPast()) {
+            throw new BookingNotAllowedException(
+                "A no-show can only be recorded within {$windowDays} days of the appointment.",
+                'start_at',
+            );
+        }
+
+        DB::transaction(function () use ($request, $appointment): void {
+            $previous = $appointment->status;
+
+            $appointment->update(['status' => AppointmentStatus::NoShow]);
+
+            AuditLog::record($request->user(), AuditAction::AppointmentMarkedNoShow, $appointment, [
+                'from' => $previous->value,
+                'price' => $appointment->price,
+            ]);
+        });
+
+        return response()->json([
+            'message' => 'Appointment marked as a no-show.',
+            'data' => new AppointmentResource($appointment->load(['patient', 'doctor', 'service', 'payment'])),
+        ]);
     }
 }

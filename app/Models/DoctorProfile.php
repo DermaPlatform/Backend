@@ -29,6 +29,7 @@ class DoctorProfile extends Model
         'accepts_online_consultations',
         'subscription_status',
         'subscription_ends_at',
+        'renewal_reminded_at',
     ];
 
     /**
@@ -128,7 +129,7 @@ class DoctorProfile extends Model
 
     private static function graceDays(): int
     {
-        return (int) config('nadara.subscriptions.grace_days');
+        return (int) config('beauty.subscriptions.grace_days');
     }
 
     /**
@@ -141,6 +142,7 @@ class DoctorProfile extends Model
             'accepts_online_consultations' => 'boolean',
             'subscription_status' => SubscriptionStatus::class,
             'subscription_ends_at' => 'datetime',
+            'renewal_reminded_at' => 'datetime',
         ];
     }
 }

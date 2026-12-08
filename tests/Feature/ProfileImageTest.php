@@ -27,7 +27,7 @@ it('returns a null image url while no image has been uploaded', function (): voi
 });
 
 it('uploads a profile image', function (): void {
-    Storage::fake(config('nadara.uploads.disk'));
+    Storage::fake(config('beauty.uploads.disk'));
 
     $response = $this->actingAsPortal($this->user)
         ->post(route('api.v1.profile.image.update'), [
@@ -39,14 +39,14 @@ it('uploads a profile image', function (): void {
     $path = $this->user->refresh()->image_path;
 
     expect($path)->not->toBeNull()
-        ->and($path)->toStartWith(config('nadara.uploads.user_image_directory').'/')
+        ->and($path)->toStartWith(config('beauty.uploads.user_image_directory').'/')
         ->and($response->json('data.image_url'))->toContain($path);
 
-    Storage::disk(config('nadara.uploads.disk'))->assertExists($path);
+    Storage::disk(config('beauty.uploads.disk'))->assertExists($path);
 });
 
 it('replaces the profile image and deletes the previous file', function (): void {
-    Storage::fake(config('nadara.uploads.disk'));
+    Storage::fake(config('beauty.uploads.disk'));
 
     $this->actingAsPortal($this->user)
         ->post(route('api.v1.profile.image.update'), [
@@ -65,12 +65,12 @@ it('replaces the profile image and deletes the previous file', function (): void
     $secondPath = $this->user->refresh()->image_path;
 
     expect($secondPath)->not->toBe($firstPath);
-    Storage::disk(config('nadara.uploads.disk'))->assertMissing($firstPath);
-    Storage::disk(config('nadara.uploads.disk'))->assertExists($secondPath);
+    Storage::disk(config('beauty.uploads.disk'))->assertMissing($firstPath);
+    Storage::disk(config('beauty.uploads.disk'))->assertExists($secondPath);
 });
 
 it('removes the profile image', function (): void {
-    Storage::fake(config('nadara.uploads.disk'));
+    Storage::fake(config('beauty.uploads.disk'));
 
     $this->actingAsPortal($this->user)
         ->post(route('api.v1.profile.image.update'), [
@@ -87,11 +87,11 @@ it('removes the profile image', function (): void {
         ->assertJsonPath('data.image_url', null);
 
     expect($this->user->refresh()->image_path)->toBeNull();
-    Storage::disk(config('nadara.uploads.disk'))->assertMissing($path);
+    Storage::disk(config('beauty.uploads.disk'))->assertMissing($path);
 });
 
 it('removes nothing when the user has no image', function (): void {
-    Storage::fake(config('nadara.uploads.disk'));
+    Storage::fake(config('beauty.uploads.disk'));
 
     $this->actingAsPortal($this->user)
         ->deleteJson(route('api.v1.profile.image.destroy'))
@@ -102,7 +102,7 @@ it('removes nothing when the user has no image', function (): void {
 });
 
 it('rejects an invalid profile image', function (UploadedFile $file): void {
-    Storage::fake(config('nadara.uploads.disk'));
+    Storage::fake(config('beauty.uploads.disk'));
 
     $this->actingAsPortal($this->user)
         ->post(route('api.v1.profile.image.update'), ['image' => $file])
@@ -113,7 +113,7 @@ it('rejects an invalid profile image', function (UploadedFile $file): void {
 })->with([
     'not an image' => fn () => UploadedFile::fake()->create('report.pdf', 100, 'application/pdf'),
     'unsupported type' => fn () => UploadedFile::fake()->image('scan.gif'),
-    'too large' => fn () => UploadedFile::fake()->image('huge.jpg')->size(config('nadara.uploads.image_max_kb') + 1),
+    'too large' => fn () => UploadedFile::fake()->image('huge.jpg')->size(config('beauty.uploads.image_max_kb') + 1),
 ]);
 
 it('requires an image on upload', function (): void {
@@ -128,7 +128,7 @@ it('requires an image on upload', function (): void {
  * patient can never overwrite another patient's picture.
  */
 it('only touches the authenticated user image', function (): void {
-    Storage::fake(config('nadara.uploads.disk'));
+    Storage::fake(config('beauty.uploads.disk'));
 
     $otherUser = User::factory()->patient()->create();
 

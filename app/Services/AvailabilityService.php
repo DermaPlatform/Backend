@@ -64,7 +64,7 @@ class AvailabilityService
     {
         return CarbonImmutable::parse(
             $date->format('Y-m-d'),
-            config('nadara.clinic_timezone'),
+            config('beauty.clinic_timezone'),
         )->startOfDay();
     }
 

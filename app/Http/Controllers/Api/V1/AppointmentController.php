@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\CancelAppointmentRequest;
 use App\Http\Requests\Api\V1\ListAppointmentsRequest;
+use App\Http\Requests\Api\V1\RescheduleAppointmentRequest;
 use App\Http\Requests\Api\V1\StoreAppointmentRequest;
 use App\Http\Resources\Api\V1\AppointmentResource;
 use App\Models\Appointment;
@@ -89,6 +90,23 @@ class AppointmentController extends Controller
         return response()->json([
             'message' => 'Appointment cancelled.',
             'data' => new AppointmentResource($cancelled->load(['doctor', 'service', 'payment'])),
+        ]);
+    }
+
+    /**
+     * Move the appointment to another time with the same doctor. Any payment
+     * already made stays with it.
+     */
+    public function reschedule(RescheduleAppointmentRequest $request, Appointment $appointment): JsonResponse
+    {
+        $moved = $this->booking->reschedule(
+            $appointment,
+            CarbonImmutable::parse($request->string('start_at')->value()),
+        );
+
+        return response()->json([
+            'message' => 'Appointment moved.',
+            'data' => new AppointmentResource($moved->load(['doctor', 'service', 'payment'])),
         ]);
     }
 

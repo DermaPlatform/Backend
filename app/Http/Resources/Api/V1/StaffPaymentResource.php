@@ -27,7 +27,7 @@ class StaffPaymentResource extends PaymentResource
                     'id' => $this->appointment->id,
                     'status' => $this->appointment->status?->value,
                     'start_at' => $this->appointment->start_at
-                        ?->timezone(config('nadara.clinic_timezone'))
+                        ?->timezone(config('beauty.clinic_timezone'))
                         ->toIso8601String(),
                     'service' => $this->appointment->service?->name,
                     'doctor' => $this->appointment->doctor?->name,

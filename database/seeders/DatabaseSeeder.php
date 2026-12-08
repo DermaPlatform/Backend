@@ -16,26 +16,26 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::factory()->admin()->create([
-            'name' => 'Nadara Admin',
-            'email' => 'admin@nadara.test',
+            'name' => 'إدارة بيوتي',
+            'email' => 'admin@beauty.test',
             'phone' => '0590000001',
         ]);
 
         $doctor = User::factory()->doctor()->create([
-            'name' => 'Dr. Layla Dermatologist',
-            'email' => 'doctor@nadara.test',
+            'name' => 'د. رنا خليل',
+            'email' => 'doctor@beauty.test',
             'phone' => '0590000002',
         ]);
 
         User::factory()->secretary($doctor)->create([
-            'name' => 'Nadara Secretary',
-            'email' => 'secretary@nadara.test',
+            'name' => 'سكرتيرة العيادة',
+            'email' => 'secretary@beauty.test',
             'phone' => '0590000007',
         ]);
 
         User::factory()->patient()->create([
-            'name' => 'Test Patient',
-            'email' => 'patient@nadara.test',
+            'name' => 'مريضة تجريبية',
+            'email' => 'patient@beauty.test',
             'phone' => '0590000003',
         ]);
 

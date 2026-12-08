@@ -27,11 +27,11 @@ class StoreConsultationRequest extends FormRequest
             ],
             'service_id' => ['required', 'integer', Rule::exists('services', 'id')->whereNull('deleted_at')],
             'symptoms' => ['required', 'string', 'min:20', 'max:5000'],
-            'photos' => ['nullable', 'array', 'max:'.config('nadara.uploads.consultation_image_max_files')],
+            'photos' => ['nullable', 'array', 'max:'.config('beauty.uploads.consultation_image_max_files')],
             'photos.*' => [
                 'image',
-                'mimes:'.implode(',', config('nadara.uploads.image_mimes')),
-                'max:'.config('nadara.uploads.image_max_kb'),
+                'mimes:'.implode(',', config('beauty.uploads.image_mimes')),
+                'max:'.config('beauty.uploads.image_max_kb'),
             ],
         ];
     }

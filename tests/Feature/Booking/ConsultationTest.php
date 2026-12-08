@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
  * B6 — US-012, online consultations.
  */
 beforeEach(function (): void {
-    Storage::fake(config('nadara.uploads.private_disk'));
+    Storage::fake(config('beauty.uploads.private_disk'));
 
     $this->patient = User::factory()->patient()->create();
     $this->doctor = User::factory()->doctor()->create();
@@ -68,7 +68,7 @@ it('stores attached photographs on the private disk', function (): void {
     expect($attachments)->toHaveCount(2);
 
     foreach ($attachments as $attachment) {
-        Storage::disk(config('nadara.uploads.private_disk'))->assertExists($attachment->path);
+        Storage::disk(config('beauty.uploads.private_disk'))->assertExists($attachment->path);
     }
 });
 
@@ -98,7 +98,7 @@ it('requires a description long enough to act on', function (): void {
 });
 
 it('caps the number of photographs', function (): void {
-    $photos = collect(range(1, config('nadara.uploads.consultation_image_max_files') + 1))
+    $photos = collect(range(1, config('beauty.uploads.consultation_image_max_files') + 1))
         ->map(fn (int $index): UploadedFile => UploadedFile::fake()->image("photo-{$index}.jpg"))
         ->all();
 

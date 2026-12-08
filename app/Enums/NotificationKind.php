@@ -15,4 +15,14 @@ enum NotificationKind: string
     case ConsultationOpened = 'consultation.opened';
     case ConsultationReplied = 'consultation.replied';
     case PaymentRejected = 'payment.rejected';
+    case PaymentSubmitted = 'payment.submitted';
+    case DailySummary = 'appointments.daily_summary';
+    case AppointmentReminder = 'appointment.reminder';
+    case AppointmentRescheduled = 'appointment.rescheduled';
+    case WaitlistSlotAvailable = 'waitlist.slot_available';
+    case SubscriptionExpiring = 'subscription.expiring';
+    case SubscriptionRenewalSubmitted = 'subscription.renewal_submitted';
+    case SubscriptionRenewalApproved = 'subscription.renewal_approved';
+    case SubscriptionRenewalRejected = 'subscription.renewal_rejected';
+    case DoctorApplicationSubmitted = 'doctor_application.submitted';
 }

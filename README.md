@@ -1,13 +1,13 @@
-# نضارة — Backend
+# بيوتي — Backend
 
-الـ API لمنصة **نضارة**: نظام إدارة لعيادات الجلدية وبوابة للمرضى فيها حجز مواعيد واستشارات أونلاين.
+الـ API لمنصة **بيوتي**: نظام إدارة لعيادات الجلدية وبوابة للمرضى فيها حجز مواعيد واستشارات أونلاين.
 
 الأطباء مستقلون: كل طبيب ينضم باتفاق مع المنصة، والأدمن ينشئ حسابه وحساب سكرتيره. المريض يسجّل بنفسه، يتصفح الأطباء، ويحجز موعداً أو يطلب استشارة. الدفع يدوي برفع إيصال تتحقق منه العيادة، لأن بوابات الدفع الإلكتروني غير متاحة في غزة.
 
 - **التقنية:** Laravel 12 · PHP 8.2+ · Sanctum · MySQL · Pest
 - **عقد الـ API:** [`API.md`](API.md)
-- **الخطة والقرارات:** [`NADARA-PLAN.md`](NADARA-PLAN.md)
-- **Postman:** [`postman/Nadara-API-v1.postman_collection.json`](postman/Nadara-API-v1.postman_collection.json)
+- **الخطة والقرارات:** [`BEAUTY-PLAN.md`](BEAUTY-PLAN.md)
+- **Postman:** [`postman/Beauty-API-v1.postman_collection.json`](postman/Beauty-API-v1.postman_collection.json)
 
 ## التشغيل
 
@@ -39,13 +39,13 @@ php artisan schedule:work
 
 | الدور | الإيميل | كلمة السر | البوابة |
 |---|---|---|---|
-| أدمن | `admin@nadara.test` | `password` | `POST /admin/auth/login` |
-| طبيب | `doctor@nadara.test` | `password` | `POST /clinic/auth/login` |
-| سكرتير | `secretary@nadara.test` | `password` | `POST /clinic/auth/login` |
-| مريض | `patient@nadara.test` | `password` | `POST /auth/login` |
-| طبيبة (بيانات عربية) | `layla@nadara.test` | `nadara2026` | `POST /clinic/auth/login` |
-| سكرتيرة (بيانات عربية) | `sana@nadara.test` | `nadara2026` | `POST /clinic/auth/login` |
-| مريضة (بيانات عربية) | `sara.demo@nadara.test` | `nadara2026` | `POST /auth/login` |
+| أدمن | `admin@beauty.test` | `password` | `POST /admin/auth/login` |
+| طبيب | `doctor@beauty.test` | `password` | `POST /clinic/auth/login` |
+| سكرتير | `secretary@beauty.test` | `password` | `POST /clinic/auth/login` |
+| مريض | `patient@beauty.test` | `password` | `POST /auth/login` |
+| طبيبة (بيانات عربية) | `layla@beauty.test` | `beauty2026` | `POST /clinic/auth/login` |
+| سكرتيرة (بيانات عربية) | `sana@beauty.test` | `beauty2026` | `POST /clinic/auth/login` |
+| مريضة (بيانات عربية) | `sara.demo@beauty.test` | `beauty2026` | `POST /auth/login` |
 
 عيادة د. ليلى هي عيادة العرض: أسبوع كامل من المواعيد، إيصال بانتظار التحقق، استشارات، ملاحظات طبية، دخل، إجازة قادمة، وسجل تدقيق.
 لإعادة تعبئتها فقط دون مسح القاعدة: `php artisan db:seed --class=DemoSeeder` (آمن للتكرار).
@@ -81,17 +81,17 @@ php artisan schedule:work
 
 ## الإعدادات
 
-في `config/nadara.php`، وتتغيّر من `.env`:
+في `config/beauty.php`، وتتغيّر من `.env`:
 
 | المتغيّر | الافتراضي | المعنى |
 |---|---|---|
-| `NADARA_CLINIC_TIMEZONE` | `Asia/Hebron` | توقيت العيادة. التخزين دائماً UTC |
-| `NADARA_BOOKING_HOLD_MINUTES` | `30` | مهلة الدفع قبل تحرير الحجز |
-| `NADARA_CANCELLATION_WINDOW_HOURS` | `24` | آخر مهلة لإلغاء المريض |
-| `NADARA_MAX_BOOKING_DAYS_AHEAD` | `90` | أبعد يوم يمكن الحجز فيه |
-| `NADARA_TRIAL_DAYS` | `14` | مدة تجربة الطبيب الجديد |
-| `NADARA_GRACE_DAYS` | `7` | مهلة السماح بعد انتهاء الاشتراك |
-| `NADARA_RATE_LIMIT_PER_MINUTE` | `120` | حد الطلبات لكل مستخدم |
+| `BEAUTY_CLINIC_TIMEZONE` | `Asia/Hebron` | توقيت العيادة. التخزين دائماً UTC |
+| `BEAUTY_BOOKING_HOLD_MINUTES` | `30` | مهلة الدفع قبل تحرير الحجز |
+| `BEAUTY_CANCELLATION_WINDOW_HOURS` | `24` | آخر مهلة لإلغاء المريض |
+| `BEAUTY_MAX_BOOKING_DAYS_AHEAD` | `90` | أبعد يوم يمكن الحجز فيه |
+| `BEAUTY_TRIAL_DAYS` | `14` | مدة تجربة الطبيب الجديد |
+| `BEAUTY_GRACE_DAYS` | `7` | مهلة السماح بعد انتهاء الاشتراك |
+| `BEAUTY_RATE_LIMIT_PER_MINUTE` | `120` | حد الطلبات لكل مستخدم |
 | `FRONTEND_URL` | `http://localhost:5173` | وجهة روابط إعادة كلمة السر |
 | `PATIENT_FRONTEND_URL` · `CLINIC_FRONTEND_URL` · `ADMIN_FRONTEND_URL` | — | واجهة كل بوابة إن اختلفت |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | الواجهات المسموح لها، مفصولة بفواصل |

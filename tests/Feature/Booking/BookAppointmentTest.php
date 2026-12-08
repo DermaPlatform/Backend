@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
  * B2 and B4 — US-010, booking an appointment.
  */
 beforeEach(function (): void {
-    $this->timezone = config('nadara.clinic_timezone');
+    $this->timezone = config('beauty.clinic_timezone');
 
     $this->travelTo(CarbonImmutable::parse('2026-09-14 08:00', $this->timezone));
 

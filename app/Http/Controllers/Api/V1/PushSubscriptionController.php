@@ -81,7 +81,7 @@ class PushSubscriptionController extends Controller
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
             ->pluck('id')
-            ->slice((int) config('nadara.push.max_devices_per_user'));
+            ->slice((int) config('beauty.push.max_devices_per_user'));
 
         if ($surplus->isNotEmpty()) {
             $user->pushSubscriptions()->whereKey($surplus)->delete();

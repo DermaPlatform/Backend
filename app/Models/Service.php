@@ -40,7 +40,7 @@ class Service extends Model
     {
         return Attribute::get(fn (): ?string => $this->image_path === null
             ? null
-            : Storage::disk(config('nadara.uploads.disk'))->url($this->image_path));
+            : Storage::disk(config('beauty.uploads.disk'))->url($this->image_path));
     }
 
     /**
@@ -52,7 +52,7 @@ class Service extends Model
             return;
         }
 
-        Storage::disk(config('nadara.uploads.disk'))->delete($this->image_path);
+        Storage::disk(config('beauty.uploads.disk'))->delete($this->image_path);
 
         $this->update(['image_path' => null]);
     }

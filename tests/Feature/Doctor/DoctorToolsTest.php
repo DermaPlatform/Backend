@@ -17,7 +17,7 @@ use Carbon\CarbonImmutable;
  * off, closes visits and reads what they earned.
  */
 beforeEach(function (): void {
-    $this->timezone = config('nadara.clinic_timezone');
+    $this->timezone = config('beauty.clinic_timezone');
 
     $this->travelTo(CarbonImmutable::parse('2026-09-14 12:00', $this->timezone));
 

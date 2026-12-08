@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
  * The clinic edits its own working hours and time off.
  */
 beforeEach(function (): void {
-    $this->timezone = config('nadara.clinic_timezone');
+    $this->timezone = config('beauty.clinic_timezone');
 
     // A Monday.
     $this->travelTo(CarbonImmutable::parse('2026-09-14 08:00', $this->timezone));

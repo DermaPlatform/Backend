@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\DB;
  */
 class CancellationService
 {
+    public function __construct(private readonly WaitlistService $waitlist) {}
+
     /**
      * Release the slot and record why.
      *
@@ -86,6 +88,8 @@ class CancellationService
             ),
         ]);
 
+        $this->waitlist->slotFreed($appointment->doctor_id, $appointment->start_at, $appointment->patient_id);
+
         return $appointment->refresh();
     }
 
@@ -99,6 +103,7 @@ class CancellationService
             AppointmentStatus::Rejected,
             AppointmentStatus::Expired,
             AppointmentStatus::Completed,
+            AppointmentStatus::NoShow,
         ];
 
         if (in_array($appointment->status, $closed, true)) {
@@ -111,12 +116,12 @@ class CancellationService
      */
     private function assertInsideCancellationWindow(Appointment $appointment): void
     {
-        $deadline = $appointment->start_at->subHours((int) config('nadara.cancellation_window_hours'));
+        $deadline = $appointment->start_at->subHours((int) config('beauty.cancellation_window_hours'));
 
         if ($deadline->isPast()) {
             throw new BookingNotAllowedException(
                 'Appointments can only be cancelled at least '
-                    .config('nadara.cancellation_window_hours').' hours in advance.',
+                    .config('beauty.cancellation_window_hours').' hours in advance.',
                 'start_at',
             );
         }

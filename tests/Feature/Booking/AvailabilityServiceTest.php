@@ -26,7 +26,7 @@ beforeEach(function (): void {
     // A Sunday, the first working day of the week in the clinic timezone.
     $this->date = CarbonImmutable::parse('2026-09-20');
 
-    $this->travelTo(CarbonImmutable::parse('2026-09-20 07:00', config('nadara.clinic_timezone')));
+    $this->travelTo(CarbonImmutable::parse('2026-09-20 07:00', config('beauty.clinic_timezone')));
 
     $this->doctor = User::factory()->doctor()->create();
 
@@ -44,7 +44,7 @@ beforeEach(function (): void {
  */
 function appointmentAt(string $from, string $to, array $attributes = []): Appointment
 {
-    $timezone = config('nadara.clinic_timezone');
+    $timezone = config('beauty.clinic_timezone');
 
     return Appointment::factory()->create([
         'doctor_id' => test()->doctor->id,
@@ -171,7 +171,7 @@ it('closes only the affected slots for a partial exception', function (): void {
 });
 
 it('never offers a slot that has already passed today', function (): void {
-    $timezone = config('nadara.clinic_timezone');
+    $timezone = config('beauty.clinic_timezone');
 
     $this->travelTo(CarbonImmutable::parse('2026-09-20 11:15', $timezone));
 
@@ -186,6 +186,6 @@ it('never offers a slot that has already passed today', function (): void {
 it('builds slots on clinic wall clock time, not UTC', function (): void {
     $slots = $this->service->slotsFor($this->doctor, $this->date);
 
-    expect($slots[0]['start_at']->timezone->getName())->toBe(config('nadara.clinic_timezone'))
+    expect($slots[0]['start_at']->timezone->getName())->toBe(config('beauty.clinic_timezone'))
         ->and($slots[0]['start_at']->utc()->format('H:i'))->not->toBe('09:00');
 });
